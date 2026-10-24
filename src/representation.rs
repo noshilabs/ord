@@ -20,13 +20,13 @@ impl Representation {
     (
       self,
       match self {
-        Self::Address => r"^(bc|BC|tb|TB|bcrt|BCRT)1.*$",
+        Self::Address => r"^(ltc|LTC|tltc|TLTC|rltc|RLTC)1.*$",
         Self::Decimal => r"^.*\..*$",
         Self::Degree => r"^.*°.*′.*″(.*‴)?$",
         Self::Hash => r"^[[:xdigit:]]{64}$",
         Self::InscriptionId => r"^[[:xdigit:]]{64}i\d+$",
         Self::Integer => r"^[0-9]*$",
-        Self::Name => r"^[a-z]{1,11}$",
+        Self::Name => r"^[a-z]{1,12}$",
         Self::OutPoint => r"^[[:xdigit:]]{64}:\d+$",
         Self::Percentile => r"^.*%$",
         Self::Rune => r"^[A-Z•.]+$",

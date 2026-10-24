@@ -28,10 +28,10 @@ impl Chain {
 
   pub(crate) fn default_rpc_port(self) -> u16 {
     match self {
-      Self::Mainnet => 8332,
-      Self::Regtest => 18443,
-      Self::Signet => 38332,
-      Self::Testnet => 18332,
+      Self::Mainnet => 9332,
+      Self::Regtest => 19443,
+      Self::Signet => 39332,
+      Self::Testnet => 19332,
       Self::Testnet4 => 48332,
     }
   }
@@ -45,10 +45,10 @@ impl Chain {
 
   pub(crate) fn first_inscription_height(self) -> u32 {
     match self {
-      Self::Mainnet => 767430,
+      Self::Mainnet => 2424429,
       Self::Regtest => 0,
-      Self::Signet => 112402,
-      Self::Testnet => 2413343,
+      Self::Signet => 0,
+      Self::Testnet => 2669127,
       Self::Testnet4 => 0,
     }
   }
@@ -59,10 +59,10 @@ impl Chain {
 
   pub(crate) fn jubilee_height(self) -> u32 {
     match self {
-      Self::Mainnet => 824544,
+      Self::Mainnet => 2608704,
       Self::Regtest => 110,
-      Self::Signet => 175392,
-      Self::Testnet => 2544192,
+      Self::Signet => 0,
+      Self::Testnet => 3096576,
       Self::Testnet4 => 0,
     }
   }
@@ -87,7 +87,7 @@ impl Chain {
       Self::Mainnet => data_dir.as_ref().to_owned(),
       Self::Regtest => data_dir.as_ref().join("regtest"),
       Self::Signet => data_dir.as_ref().join("signet"),
-      Self::Testnet => data_dir.as_ref().join("testnet3"),
+      Self::Testnet => data_dir.as_ref().join("testnet4"),
       Self::Testnet4 => data_dir.as_ref().join("testnet4"),
     }
   }

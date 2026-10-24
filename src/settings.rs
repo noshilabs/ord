@@ -322,11 +322,11 @@ impl Settings {
         if cfg!(target_os = "linux") {
           dirs::home_dir()
             .ok_or_else(|| anyhow!("failed to get cookie file path: could not get home dir"))?
-            .join(".bitcoin")
+            .join(".litecoin")
         } else {
           dirs::data_dir()
             .ok_or_else(|| anyhow!("failed to get cookie file path: could not get data dir"))?
-            .join("Bitcoin")
+            .join("Litecoin")
         }
       }
     };
@@ -511,11 +511,11 @@ impl Settings {
     } else if cfg!(target_os = "linux") {
       dirs::home_dir()
         .ok_or_else(|| anyhow!("failed to get cookie file path: could not get home dir"))?
-        .join(".bitcoin")
+        .join(".litecoin")
     } else {
       dirs::data_dir()
         .ok_or_else(|| anyhow!("failed to get cookie file path: could not get data dir"))?
-        .join("Bitcoin")
+        .join("Litecoin")
     };
 
     let path = self.chain().join_with_data_dir(path);
@@ -758,7 +758,7 @@ mod tests {
   fn use_default_network() {
     let settings = parse(&[]);
 
-    assert_eq!(settings.bitcoin_rpc_url(None), "127.0.0.1:8332/");
+    assert_eq!(settings.bitcoin_rpc_url(None), "127.0.0.1:9332/");
 
     assert!(settings.cookie_file().unwrap().ends_with(".cookie"));
   }
@@ -767,7 +767,7 @@ mod tests {
   fn uses_network_defaults() {
     let settings = parse(&["--chain=signet"]);
 
-    assert_eq!(settings.bitcoin_rpc_url(None), "127.0.0.1:38332/");
+    assert_eq!(settings.bitcoin_rpc_url(None), "127.0.0.1:39332/");
 
     assert!(
       settings
@@ -788,11 +788,11 @@ mod tests {
     let cookie_file = parse(&[]).cookie_file().unwrap().display().to_string();
 
     assert!(cookie_file.ends_with(if cfg!(target_os = "linux") {
-      "/.bitcoin/.cookie"
+      "/.litecoin/.cookie"
     } else if cfg!(windows) {
-      r"\Bitcoin\.cookie"
+      r"\Litecoin\.cookie"
     } else {
-      "/Bitcoin/.cookie"
+      "/Litecoin/.cookie"
     }))
   }
 
@@ -805,11 +805,11 @@ mod tests {
       .to_string();
 
     assert!(cookie_file.ends_with(if cfg!(target_os = "linux") {
-      "/.bitcoin/signet/.cookie"
+      "/.litecoin/signet/.cookie"
     } else if cfg!(windows) {
-      r"\Bitcoin\signet\.cookie"
+      r"\Litecoin\signet\.cookie"
     } else {
-      "/Bitcoin/signet/.cookie"
+      "/Litecoin/signet/.cookie"
     }));
 
     let cookie_file = parse(&["--testnet4"])
@@ -819,11 +819,11 @@ mod tests {
       .to_string();
 
     assert!(cookie_file.ends_with(if cfg!(target_os = "linux") {
-      "/.bitcoin/testnet4/.cookie"
+      "/.litecoin/testnet4/.cookie"
     } else if cfg!(windows) {
-      r"\Bitcoin\testnet4\.cookie"
+      r"\Litecoin\testnet4\.cookie"
     } else {
-      "/Bitcoin/testnet4/.cookie"
+      "/Litecoin/testnet4/.cookie"
     }));
   }
 
@@ -910,17 +910,17 @@ mod tests {
     check_network_alias(
       "test",
       if cfg!(windows) {
-        r"ord\testnet3"
+        r"ord\testnet4"
       } else {
-        "ord/testnet3"
+        "ord/testnet4"
       },
     );
     check_network_alias(
       "testnet",
       if cfg!(windows) {
-        r"ord\testnet3"
+        r"ord\testnet4"
       } else {
-        "ord/testnet3"
+        "ord/testnet4"
       },
     );
     check_network_alias(
@@ -963,7 +963,7 @@ mod tests {
 
     assert_eq!(
       settings.bitcoin_rpc_url(Some("foo".into())),
-      "127.0.0.1:8332/wallet/foo"
+      "127.0.0.1:9332/wallet/foo"
     );
   }
 

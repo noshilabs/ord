@@ -6144,10 +6144,7 @@ mod tests {
 
   #[test]
   fn genesis_rune() {
-    assert_eq!(
-      Chain::Mainnet.first_rune_height(),
-      SUBSIDY_HALVING_INTERVAL * 4,
-    );
+    assert_eq!(Chain::Mainnet.first_rune_height(), 2_675_600);
 
     Context::builder()
       .chain(Chain::Mainnet)
@@ -6173,8 +6170,8 @@ mod tests {
               amount: Some(1),
               cap: Some(u128::MAX),
               height: (
-                Some((SUBSIDY_HALVING_INTERVAL * 4).into()),
-                Some((SUBSIDY_HALVING_INTERVAL * 5).into()),
+                Some(Chain::Mainnet.first_rune_height().into()),
+                Some((Chain::Mainnet.first_rune_height() + SUBSIDY_HALVING_INTERVAL).into()),
               ),
               offset: (None, None),
             }),

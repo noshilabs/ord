@@ -398,8 +398,8 @@ impl Index {
                 amount: Some(1),
                 cap: Some(u128::MAX),
                 height: (
-                  Some((SUBSIDY_HALVING_INTERVAL * 4).into()),
-                  Some((SUBSIDY_HALVING_INTERVAL * 5).into()),
+                  Some(settings.chain().first_rune_height().into()),
+                  Some((settings.chain().first_rune_height() + SUBSIDY_HALVING_INTERVAL).into()),
                 ),
                 offset: (None, None),
               }),
@@ -1989,7 +1989,7 @@ impl Index {
       }
       .round_subsecs(0)
       .checked_add_signed(
-        chrono::Duration::try_seconds(10 * 60 * i64::from(expected_blocks))
+        chrono::Duration::try_seconds(i64::from(TARGET_BLOCK_SPACING) * i64::from(expected_blocks))
           .context("timestamp out of range")?,
       )
       .context("timestamp out of range")?,
@@ -2787,7 +2787,7 @@ mod tests {
       context
         .index
         .list(
-          "4a5e1e4baab89f3a32518a88c31bc87f618f76673e2cc77ab2127b7afdeda33b:0"
+          "97ddfbbae6be97fd6cdf3e7ca13232a3afff2353e29badfab7f73011edd4ced9:0"
             .parse()
             .unwrap()
         )
@@ -3007,7 +3007,7 @@ mod tests {
     assert_eq!(
       context.index.find(Sat(0)).unwrap().unwrap(),
       SatPoint {
-        outpoint: "4a5e1e4baab89f3a32518a88c31bc87f618f76673e2cc77ab2127b7afdeda33b:0"
+        outpoint: "97ddfbbae6be97fd6cdf3e7ca13232a3afff2353e29badfab7f73011edd4ced9:0"
           .parse()
           .unwrap(),
         offset: 0,
@@ -3021,7 +3021,7 @@ mod tests {
     assert_eq!(
       context.index.find(Sat(1)).unwrap().unwrap(),
       SatPoint {
-        outpoint: "4a5e1e4baab89f3a32518a88c31bc87f618f76673e2cc77ab2127b7afdeda33b:0"
+        outpoint: "97ddfbbae6be97fd6cdf3e7ca13232a3afff2353e29badfab7f73011edd4ced9:0"
           .parse()
           .unwrap(),
         offset: 1,
