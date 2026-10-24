@@ -120,3 +120,11 @@ doctest = false
 [[test]]
 name = "integration"
 path = "tests/lib.rs"
+
+# Litecoin: rust-bitcoin with Litecoin's chain parameters, swapped in under every dependency.
+[patch.crates-io]
+base58ck = { path = "../rust-litecoin/base58" }
+bitcoin = { path = "../rust-litecoin/bitcoin" }
+bitcoin-io = { path = "../rust-litecoin/io" }
+bitcoin-units = { path = "../rust-litecoin/units" }
+bitcoin_hashes = { path = "../rust-litecoin/hashes" }
