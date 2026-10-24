@@ -1094,7 +1094,7 @@ mod tests {
     .select_outgoing()
     .unwrap();
 
-    builder.outputs[0].script_pubkey = "tb1qx4gf3ya0cxfcwydpq8vr2lhrysneuj5d7lqatw"
+    builder.outputs[0].script_pubkey = "tltc1qx4gf3ya0cxfcwydpq8vr2lhrysneuj5d8hzrm8"
       .parse::<Address<NetworkUnchecked>>()
       .unwrap()
       .assume_checked()
@@ -1686,7 +1686,7 @@ mod tests {
     let after = TransactionBuilder::estimate_vbytes_with(
       0,
       &[TxOut {
-        script_pubkey: "bc1pxwww0ct9ue7e8tdnlmug5m2tamfn7q06sahstg39ys4c9f3340qqxrdu9k"
+        script_pubkey: "ltc1pxwww0ct9ue7e8tdnlmug5m2tamfn7q06sahstg39ys4c9f3340qq98rvln"
           .parse::<Address<NetworkUnchecked>>()
           .unwrap()
           .assume_checked()

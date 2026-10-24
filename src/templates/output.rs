@@ -43,7 +43,7 @@ mod tests {
         <dl>
           <dt>value</dt><dd>3</dd>
           <dt>script pubkey</dt><dd class=monospace>OP_DUP OP_HASH160 OP_PUSHBYTES_20 0{40} OP_EQUALVERIFY OP_CHECKSIG</dd>
-          <dt>address</dt><dd><a class=collapse href=/address/1111111111111111111114oLvT2>1111111111111111111114oLvT2</a></dd>
+          <dt>address</dt><dd><a class=collapse href=/address/LKDxGDJq5fF4FohAB8zJH24mDDNHDNtqsE>LKDxGDJq5fF4FohAB8zJH24mDDNHDNtqsE</a></dd>
           <dt>transaction</dt><dd><a class=collapse href=/tx/1{64}>1{64}</a></dd>
           <dt>confirmations</dt><dd>6</dd>
           <dt>spent</dt><dd>false</dd>
@@ -106,7 +106,7 @@ mod tests {
         <dl>
           <dt>value</dt><dd>3</dd>
           <dt>script pubkey</dt><dd class=monospace>OP_DUP OP_HASH160 OP_PUSHBYTES_20 0{40} OP_EQUALVERIFY OP_CHECKSIG</dd>
-          <dt>address</dt><dd><a class=collapse href=/address/1111111111111111111114oLvT2>1111111111111111111114oLvT2</a></dd>
+          <dt>address</dt><dd><a class=collapse href=/address/LKDxGDJq5fF4FohAB8zJH24mDDNHDNtqsE>LKDxGDJq5fF4FohAB8zJH24mDDNHDNtqsE</a></dd>
           <dt>transaction</dt><dd><a class=collapse href=/tx/1{64}>1{64}</a></dd>
           <dt>confirmations</dt><dd>6</dd>
           <dt>spent</dt><dd>true</dd>
@@ -140,7 +140,7 @@ mod tests {
         <dl>
           <dt>value</dt><dd>3</dd>
           <dt>script pubkey</dt><dd class=monospace>OP_DUP OP_HASH160 OP_PUSHBYTES_20 0{40} OP_EQUALVERIFY OP_CHECKSIG</dd>
-          <dt>address</dt><dd><a class=collapse href=/address/1111111111111111111114oLvT2>1111111111111111111114oLvT2</a></dd>
+          <dt>address</dt><dd><a class=collapse href=/address/LKDxGDJq5fF4FohAB8zJH24mDDNHDNtqsE>LKDxGDJq5fF4FohAB8zJH24mDDNHDNtqsE</a></dd>
           <dt>transaction</dt><dd><a class=collapse href=/tx/1{64}>1{64}</a></dd>
           <dt>confirmations</dt><dd>6</dd>
           <dt>spent</dt><dd>false</dd>

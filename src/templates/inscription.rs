@@ -155,7 +155,7 @@ mod tests {
         <dl>
           .*
           <dt>address</dt>
-          <dd><a class=collapse href=/address/bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4>bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4</a></dd>
+          <dd><a class=collapse href=/address/ltc1qw508d6qejxtdg4y5r3zarvary0c5xw7kgmn4n9>ltc1qw508d6qejxtdg4y5r3zarvary0c5xw7kgmn4n9</a></dd>
           <dt>value</dt>
           <dd>1</dd>
           .*
@@ -186,7 +186,7 @@ mod tests {
           <dt>sat</dt>
           <dd><a href=/sat/1>1</a></dd>
           <dt>sat name</dt>
-          <dd><a href=/sat/nvtdijuwxlo>nvtdijuwxlo</a></dd>
+          <dd><a href=/sat/bgmbqkqiqsxk>bgmbqkqiqsxk</a></dd>
           <dt>preview</dt>
           .*
         </dl>

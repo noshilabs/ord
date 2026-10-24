@@ -15,7 +15,7 @@ fn inscriptions_can_be_sent() {
   core.mine_blocks(1);
 
   let output = CommandBuilder::new(format!(
-    "wallet send --fee-rate 1 bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4 {inscription}",
+    "wallet send --fee-rate 1 ltc1qw508d6qejxtdg4y5r3zarvary0c5xw7kgmn4n9 {inscription}",
   ))
   .core(&core)
   .ord(&ord)
@@ -58,7 +58,7 @@ fn send_unknown_inscription() {
   let txid = core.mine_blocks(1)[0].txdata[0].compute_txid();
 
   CommandBuilder::new(format!(
-    "wallet send --fee-rate 1 bc1qcqgs2pps4u4yedfyl5pysdjjncs8et5utseepv {txid}i0"
+    "wallet send --fee-rate 1 ltc1qcqgs2pps4u4yedfyl5pysdjjncs8et5u0vraeu {txid}i0"
   ))
   .core(&core)
   .ord(&ord)
@@ -82,7 +82,7 @@ fn send_inscribed_inscription() {
   core.mine_blocks(1);
 
   let output = CommandBuilder::new(format!(
-    "wallet send --fee-rate 1 bc1qcqgs2pps4u4yedfyl5pysdjjncs8et5utseepv {inscription}",
+    "wallet send --fee-rate 1 ltc1qcqgs2pps4u4yedfyl5pysdjjncs8et5u0vraeu {inscription}",
   ))
   .core(&core)
   .ord(&ord)
@@ -109,7 +109,7 @@ fn send_uninscribed_sat() {
   let sat = Sat(1);
 
   CommandBuilder::new(format!(
-    "wallet send --fee-rate 1 bc1qcqgs2pps4u4yedfyl5pysdjjncs8et5utseepv {}",
+    "wallet send --fee-rate 1 ltc1qcqgs2pps4u4yedfyl5pysdjjncs8et5u0vraeu {}",
     sat.name(),
   ))
   .core(&core)
@@ -139,7 +139,7 @@ fn send_inscription_by_sat() {
 
   let sat = sat_list.iter().find(|s| s.output.txid == txid).unwrap().sat;
 
-  let address = "bc1qcqgs2pps4u4yedfyl5pysdjjncs8et5utseepv";
+  let address = "ltc1qcqgs2pps4u4yedfyl5pysdjjncs8et5u0vraeu";
 
   let output = CommandBuilder::new(format!("wallet send --fee-rate 1 {address} {}", sat.name()))
     .core(&core)
@@ -172,7 +172,7 @@ fn send_on_mainnnet_works_with_wallet_named_foo() {
     .run_and_deserialize_output::<Create>();
 
   CommandBuilder::new(format!(
-    "wallet --name foo send --fee-rate 1 bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4 {txid}:0:0"
+    "wallet --name foo send --fee-rate 1 ltc1qw508d6qejxtdg4y5r3zarvary0c5xw7kgmn4n9 {txid}:0:0"
   ))
   .core(&core)
   .ord(&ord)
@@ -190,12 +190,12 @@ fn send_addresses_must_be_valid_for_network() {
   let txid = core.mine_blocks_with_subsidy(1, 1_000)[0].txdata[0].compute_txid();
 
   CommandBuilder::new(format!(
-    "wallet send --fee-rate 1 tb1q6en7qjxgw4ev8xwx94pzdry6a6ky7wlfeqzunz {txid}:0:0"
+    "wallet send --fee-rate 1 tltc1q6en7qjxgw4ev8xwx94pzdry6a6ky7wlfqgqzrt {txid}:0:0"
   ))
   .core(&core)
     .ord(&ord)
   .expected_stderr(
-    "error: validation error\n\nbecause:\n- address tb1q6en7qjxgw4ev8xwx94pzdry6a6ky7wlfeqzunz is not valid on bitcoin\n",
+    "error: validation error\n\nbecause:\n- address tltc1q6en7qjxgw4ev8xwx94pzdry6a6ky7wlfqgqzrt is not valid on bitcoin\n",
   )
   .expected_exit_code(1)
   .run_and_extract_stdout();
@@ -212,7 +212,7 @@ fn send_on_mainnnet_works_with_wallet_named_ord() {
   let txid = core.mine_blocks_with_subsidy(1, 1_000_000)[0].txdata[0].compute_txid();
 
   let output = CommandBuilder::new(format!(
-    "wallet send --fee-rate 1 bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4 {txid}:0:0"
+    "wallet send --fee-rate 1 ltc1qw508d6qejxtdg4y5r3zarvary0c5xw7kgmn4n9 {txid}:0:0"
   ))
   .core(&core)
   .ord(&ord)
@@ -240,7 +240,7 @@ fn send_does_not_use_inscribed_sats_as_cardinal_utxos() {
 
   let txid = core.mine_blocks_with_subsidy(1, 100)[0].txdata[0].compute_txid();
   CommandBuilder::new(format!(
-    "wallet send --fee-rate 1 bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4 {txid}:0:0"
+    "wallet send --fee-rate 1 ltc1qw508d6qejxtdg4y5r3zarvary0c5xw7kgmn4n9 {txid}:0:0"
   ))
   .core(&core)
     .ord(&ord)
@@ -267,7 +267,7 @@ fn do_not_send_within_dust_limit_of_an_inscription() {
   };
 
   CommandBuilder::new(format!(
-    "wallet send --fee-rate 1 bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4 {output}:329"
+    "wallet send --fee-rate 1 ltc1qw508d6qejxtdg4y5r3zarvary0c5xw7kgmn4n9 {output}:329"
   ))
   .core(&core)
   .ord(&ord)
@@ -296,7 +296,7 @@ fn can_send_after_dust_limit_from_an_inscription() {
   };
 
   CommandBuilder::new(format!(
-    "wallet send --fee-rate 1 bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4 {output}:330"
+    "wallet send --fee-rate 1 ltc1qw508d6qejxtdg4y5r3zarvary0c5xw7kgmn4n9 {output}:330"
   ))
   .core(&core)
   .ord(&ord)
@@ -376,7 +376,7 @@ inscriptions:
 
   // try and fail to send first
   CommandBuilder::new(format!(
-    "wallet send --fee-rate 1 bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4 {reveal_txid}i0"
+    "wallet send --fee-rate 1 ltc1qw508d6qejxtdg4y5r3zarvary0c5xw7kgmn4n9 {reveal_txid}i0"
   ))
   .core(&core)
     .ord(&ord)
@@ -388,7 +388,7 @@ inscriptions:
 
   // splitting out last
   CommandBuilder::new(format!(
-    "wallet send --fee-rate 1 bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4 {reveal_txid}i2"
+    "wallet send --fee-rate 1 ltc1qw508d6qejxtdg4y5r3zarvary0c5xw7kgmn4n9 {reveal_txid}i2"
   ))
   .core(&core)
   .ord(&ord)
@@ -398,7 +398,7 @@ inscriptions:
 
   // splitting second to last
   CommandBuilder::new(format!(
-    "wallet send --fee-rate 1 bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4 {reveal_txid}i1"
+    "wallet send --fee-rate 1 ltc1qw508d6qejxtdg4y5r3zarvary0c5xw7kgmn4n9 {reveal_txid}i1"
   ))
   .core(&core)
   .ord(&ord)
@@ -408,7 +408,7 @@ inscriptions:
 
   // splitting send first
   CommandBuilder::new(format!(
-    "wallet send --fee-rate 1 bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4 {reveal_txid}i0"
+    "wallet send --fee-rate 1 ltc1qw508d6qejxtdg4y5r3zarvary0c5xw7kgmn4n9 {reveal_txid}i0"
   ))
   .core(&core)
   .ord(&ord)
@@ -428,7 +428,7 @@ fn inscriptions_cannot_be_sent_by_satpoint() {
   core.mine_blocks(1);
 
   CommandBuilder::new(format!(
-    "wallet send --fee-rate 1 bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4 {reveal}:0:0"
+    "wallet send --fee-rate 1 ltc1qw508d6qejxtdg4y5r3zarvary0c5xw7kgmn4n9 {reveal}:0:0"
   ))
   .core(&core)
   .ord(&ord)
@@ -448,7 +448,7 @@ fn send_btc_with_fee_rate() {
   core.mine_blocks(1);
 
   CommandBuilder::new(
-    "wallet send --fee-rate 13.3 bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4 2btc",
+    "wallet send --fee-rate 13.3 ltc1qw508d6qejxtdg4y5r3zarvary0c5xw7kgmn4n9 2btc",
   )
   .core(&core)
   .ord(&ord)
@@ -471,7 +471,7 @@ fn send_btc_with_fee_rate() {
 
   assert_eq!(
     Address::from_script(&tx.output[0].script_pubkey, Network::Bitcoin).unwrap(),
-    "bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4"
+    "ltc1qw508d6qejxtdg4y5r3zarvary0c5xw7kgmn4n9"
       .parse::<Address<NetworkUnchecked>>()
       .unwrap()
       .assume_checked()
@@ -492,7 +492,7 @@ fn send_btc_locks_inscriptions() {
 
   let (_, reveal) = inscribe(&core, &ord);
 
-  CommandBuilder::new("wallet send --fee-rate 1 bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4 1btc")
+  CommandBuilder::new("wallet send --fee-rate 1 ltc1qw508d6qejxtdg4y5r3zarvary0c5xw7kgmn4n9 1btc")
     .core(&core)
     .ord(&ord)
     .run_and_deserialize_output::<Send>();
@@ -513,7 +513,7 @@ fn send_btc_fails_if_lock_unspent_fails() {
 
   core.mine_blocks(1);
 
-  CommandBuilder::new("wallet send --fee-rate 1 bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4 1btc")
+  CommandBuilder::new("wallet send --fee-rate 1 ltc1qw508d6qejxtdg4y5r3zarvary0c5xw7kgmn4n9 1btc")
     .core(&core)
     .ord(&ord)
     .expected_stderr("error: failed to lock UTXOs\n")
@@ -534,7 +534,7 @@ fn wallet_send_with_fee_rate() {
   let (inscription, _) = inscribe(&core, &ord);
 
   CommandBuilder::new(format!(
-    "wallet send bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4 {inscription} --fee-rate 2.0"
+    "wallet send ltc1qw508d6qejxtdg4y5r3zarvary0c5xw7kgmn4n9 {inscription} --fee-rate 2.0"
   ))
   .core(&core)
   .ord(&ord)
@@ -567,7 +567,7 @@ fn user_must_provide_fee_rate_to_send() {
   let (inscription, _) = inscribe(&core, &ord);
 
   CommandBuilder::new(format!(
-    "wallet send bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4 {inscription}"
+    "wallet send ltc1qw508d6qejxtdg4y5r3zarvary0c5xw7kgmn4n9 {inscription}"
   ))
   .core(&core)
   .ord(&ord)
@@ -592,7 +592,7 @@ fn wallet_send_with_fee_rate_and_target_postage() {
   let (inscription, _) = inscribe(&core, &ord);
 
   CommandBuilder::new(format!(
-    "wallet send bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4 {inscription} --fee-rate 2.0 --postage 77000sat"
+    "wallet send ltc1qw508d6qejxtdg4y5r3zarvary0c5xw7kgmn4n9 {inscription} --fee-rate 2.0 --postage 77000sat"
   ))
   .core(&core)
     .ord(&ord)
@@ -626,7 +626,7 @@ fn send_btc_does_not_send_locked_utxos() {
 
   core.lock(outpoint);
 
-  CommandBuilder::new("wallet send --fee-rate 1 bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4 1btc")
+  CommandBuilder::new("wallet send --fee-rate 1 ltc1qw508d6qejxtdg4y5r3zarvary0c5xw7kgmn4n9 1btc")
     .core(&core)
     .ord(&ord)
     .expected_exit_code(1)
@@ -649,7 +649,7 @@ fn send_dry_run() {
   core.mine_blocks(1);
 
   let output = CommandBuilder::new(format!(
-    "wallet send --fee-rate 1 bc1qcqgs2pps4u4yedfyl5pysdjjncs8et5utseepv {inscription} --dry-run",
+    "wallet send --fee-rate 1 ltc1qcqgs2pps4u4yedfyl5pysdjjncs8et5u0vraeu {inscription} --dry-run",
   ))
   .core(&core)
   .ord(&ord)
@@ -680,7 +680,7 @@ fn sending_rune_that_has_not_been_etched_is_an_error() {
 
   core.lock(outpoint);
 
-  CommandBuilder::new("--chain regtest --index-runes wallet send --fee-rate 1 bcrt1qs758ursh4q9z627kt3pp5yysm78ddny6txaqgw 1:FOO")
+  CommandBuilder::new("--chain regtest --index-runes wallet send --fee-rate 1 rltc1qs758ursh4q9z627kt3pp5yysm78ddny64t8fls 1:FOO")
     .core(&core)
     .ord(&ord)
     .expected_exit_code(1)
@@ -699,7 +699,7 @@ fn sending_rune_with_excessive_precision_is_an_error() {
   etch(&core, &ord, Rune(RUNE));
 
   CommandBuilder::new(format!(
-    "--chain regtest --index-runes wallet send --fee-rate 1 bcrt1qs758ursh4q9z627kt3pp5yysm78ddny6txaqgw 1.1:{}",
+    "--chain regtest --index-runes wallet send --fee-rate 1 rltc1qs758ursh4q9z627kt3pp5yysm78ddny64t8fls 1.1:{}",
     Rune(RUNE)
   ))
   .core(&core)
@@ -720,7 +720,7 @@ fn sending_rune_with_insufficient_balance_is_an_error() {
   etch(&core, &ord, Rune(RUNE));
 
   CommandBuilder::new(format!(
-    "--chain regtest --index-runes wallet send --fee-rate 1 bcrt1qs758ursh4q9z627kt3pp5yysm78ddny6txaqgw 1001:{}",
+    "--chain regtest --index-runes wallet send --fee-rate 1 rltc1qs758ursh4q9z627kt3pp5yysm78ddny64t8fls 1001:{}",
     Rune(RUNE)
   ))
   .core(&core)
@@ -741,7 +741,7 @@ fn sending_rune_works() {
   etch(&core, &ord, Rune(RUNE));
 
   let output = CommandBuilder::new(format!(
-    "--chain regtest --index-runes wallet send --fee-rate 1 bcrt1qs758ursh4q9z627kt3pp5yysm78ddny6txaqgw 1000:{}",
+    "--chain regtest --index-runes wallet send --fee-rate 1 rltc1qs758ursh4q9z627kt3pp5yysm78ddny64t8fls 1000:{}",
     Rune(RUNE)
   ))
   .core(&core)
@@ -791,7 +791,7 @@ fn sending_rune_with_change_works() {
   etch(&core, &ord, Rune(RUNE));
 
   let output = CommandBuilder::new(format!(
-    "--chain regtest --index-runes wallet send --postage 1234sat --fee-rate 1 bcrt1qs758ursh4q9z627kt3pp5yysm78ddny6txaqgw 777:{}",
+    "--chain regtest --index-runes wallet send --postage 1234sat --fee-rate 1 rltc1qs758ursh4q9z627kt3pp5yysm78ddny64t8fls 777:{}",
     Rune(RUNE)
   ))
   .core(&core)
@@ -924,7 +924,7 @@ fn sending_rune_creates_change_output_for_non_outgoing_runes() {
   );
 
   let output = CommandBuilder::new(format!(
-    "--chain regtest --index-runes wallet send --fee-rate 1 bcrt1qs758ursh4q9z627kt3pp5yysm78ddny6txaqgw 1000:{}",
+    "--chain regtest --index-runes wallet send --fee-rate 1 rltc1qs758ursh4q9z627kt3pp5yysm78ddny64t8fls 1000:{}",
     Rune(RUNE)
   ))
   .core(&core)
@@ -1003,7 +1003,7 @@ fn sending_spaced_rune_works_with_no_change() {
   etch(&core, &ord, Rune(RUNE));
 
   let output = CommandBuilder::new(
-    "--chain regtest --index-runes wallet send --fee-rate 1 bcrt1qs758ursh4q9z627kt3pp5yysm78ddny6txaqgw 1000:A•AAAAAAAAAAAA",
+    "--chain regtest --index-runes wallet send --fee-rate 1 rltc1qs758ursh4q9z627kt3pp5yysm78ddny64t8fls 1000:A•AAAAAAAAAAAA",
   )
   .core(&core)
   .ord(&ord)
@@ -1079,7 +1079,7 @@ fn sending_rune_with_divisibility_works() {
   );
 
   let output = CommandBuilder::new(format!(
-    "--chain regtest --index-runes wallet send --fee-rate 1 bcrt1qs758ursh4q9z627kt3pp5yysm78ddny6txaqgw 10.1:{rune}"
+    "--chain regtest --index-runes wallet send --fee-rate 1 rltc1qs758ursh4q9z627kt3pp5yysm78ddny64t8fls 10.1:{rune}"
   ))
   .core(&core)
     .ord(&ord)
@@ -1141,7 +1141,7 @@ fn sending_rune_leaves_unspent_runes_in_wallet() {
   etch(&core, &ord, Rune(RUNE));
 
   let output = CommandBuilder::new(format!(
-    "--chain regtest --index-runes wallet send --fee-rate 1 bcrt1qs758ursh4q9z627kt3pp5yysm78ddny6txaqgw 750:{}",
+    "--chain regtest --index-runes wallet send --fee-rate 1 rltc1qs758ursh4q9z627kt3pp5yysm78ddny64t8fls 750:{}",
     Rune(RUNE)
   ))
   .core(&core)
@@ -1216,7 +1216,7 @@ fn sending_rune_creates_transaction_with_expected_runestone() {
       wallet
       send
       --fee-rate 1
-      bcrt1qs758ursh4q9z627kt3pp5yysm78ddny6txaqgw 750:{}
+      rltc1qs758ursh4q9z627kt3pp5yysm78ddny64t8fls 750:{}
     ",
     Rune(RUNE),
   ))
@@ -1296,7 +1296,7 @@ fn error_messages_use_spaced_runes() {
   etch(&core, &ord, Rune(RUNE));
 
   CommandBuilder::new(
-    "--chain regtest --index-runes wallet send --fee-rate 1 bcrt1qs758ursh4q9z627kt3pp5yysm78ddny6txaqgw 1001:A•AAAAAAAAAAAA",
+    "--chain regtest --index-runes wallet send --fee-rate 1 rltc1qs758ursh4q9z627kt3pp5yysm78ddny64t8fls 1001:A•AAAAAAAAAAAA",
   )
   .core(&core)
     .ord(&ord)
@@ -1304,7 +1304,7 @@ fn error_messages_use_spaced_runes() {
   .expected_stderr("error: insufficient `A•AAAAAAAAAAAA` balance, only 1000\u{A0}¢ in wallet\n")
   .run_and_extract_stdout();
 
-  CommandBuilder::new("--chain regtest --index-runes wallet send --fee-rate 1 bcrt1qs758ursh4q9z627kt3pp5yysm78ddny6txaqgw 1:F•OO")
+  CommandBuilder::new("--chain regtest --index-runes wallet send --fee-rate 1 rltc1qs758ursh4q9z627kt3pp5yysm78ddny64t8fls 1:F•OO")
     .core(&core)
     .ord(&ord)
     .expected_exit_code(1)

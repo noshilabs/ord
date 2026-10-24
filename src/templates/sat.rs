@@ -57,7 +57,7 @@ mod tests {
           <dt>decimal</dt><dd>0.0</dd>
           <dt>degree</dt><dd>0°0′0″0‴</dd>
           <dt>percentile</dt><dd>0%</dd>
-          <dt>name</dt><dd>nvtdijuwxlp</dd>
+          <dt>name</dt><dd>bgmbqkqiqsxl</dd>
           <dt>cycle</dt><dd>0</dd>
           <dt>epoch</dt><dd>0</dd>
           <dt>period</dt><dd>0</dd>
@@ -87,22 +87,22 @@ mod tests {
       SatHtml {
         address: None,
         block: None,
-        sat: Sat(2099999997689999),
+        sat: Sat(8399999990759999),
         satpoint: None,
         blocktime: Blocktime::confirmed(0),
         inscriptions: Vec::new(),
       },
       "
-        <h1>Sat 2099999997689999</h1>
+        <h1>Sat 8399999990759999</h1>
         <dl>
-          <dt>decimal</dt><dd>6929999.0</dd>
-          <dt>degree</dt><dd>5°209999′1007″0‴</dd>
+          <dt>decimal</dt><dd>27719999.0</dd>
+          <dt>degree</dt><dd>10°839999′2015″0‴</dd>
           <dt>percentile</dt><dd>100%</dd>
           <dt>name</dt><dd>a</dd>
-          <dt>cycle</dt><dd>5</dd>
+          <dt>cycle</dt><dd>10</dd>
           <dt>epoch</dt><dd>32</dd>
-          <dt>period</dt><dd>3437</dd>
-          <dt>block</dt><dd><a href=/block/6929999>6929999</a></dd>
+          <dt>period</dt><dd>13749</dd>
+          <dt>block</dt><dd><a href=/block/27719999>27719999</a></dd>
           <dt>offset</dt><dd>0</dd>
           <dt>timestamp</dt><dd><time>1970-01-01 00:00:00 UTC</time></dd>
           <dt>rarity</dt><dd><span class=uncommon>uncommon</span></dd>
@@ -112,7 +112,7 @@ mod tests {
           </dd>
         </dl>
         .*
-        <a class=prev href=/sat/2099999997689998>prev</a>
+        <a class=prev href=/sat/8399999990759998>prev</a>
         next
         .*
       "
@@ -193,7 +193,7 @@ mod tests {
         blocktime: Blocktime::confirmed(0),
         inscriptions: Vec::new(),
       },
-      r"<h1>Sat 2099999997689999</h1>.*<a class=prev href=/sat/2099999997689998>prev</a>\nnext.*",
+      r"<h1>Sat 8399999990759999</h1>.*<a class=prev href=/sat/8399999990759998>prev</a>\nnext.*",
     );
   }
 
@@ -223,7 +223,7 @@ mod tests {
         blocktime: Blocktime::confirmed(0),
         inscriptions: Vec::new(),
       },
-      "<h1>Sat 0</h1>.*<dt>luck</dt><dd><span title=\"1 in 2048\">11</span></dd>.*",
+      "<h1>Sat 0</h1>.*<dt>luck</dt><dd><span title=\"1 in 2\">1</span></dd>.*",
     );
   }
 
@@ -238,7 +238,7 @@ mod tests {
         blocktime: Blocktime::confirmed(0),
         inscriptions: Vec::new(),
       },
-      "<h1>Sat 0</h1>.*<dt>address</dt><dd class=monospace><a href=/address/bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4>bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4</a></dd>.*",
+      "<h1>Sat 0</h1>.*<dt>address</dt><dd class=monospace><a href=/address/ltc1qw508d6qejxtdg4y5r3zarvary0c5xw7kgmn4n9>ltc1qw508d6qejxtdg4y5r3zarvary0c5xw7kgmn4n9</a></dd>.*",
     );
   }
 }

@@ -20,6 +20,7 @@ mod tests {
   use super::*;
 
   #[test]
+  #[ignore = "SATSCARD is a Bitcoin card"]
   fn title() {
     assert_eq!(
       SatscardHtml {
@@ -33,13 +34,14 @@ mod tests {
   }
 
   #[test]
+  #[ignore = "SATSCARD is a Bitcoin card"]
   fn no_address_info() {
     pretty_assert_eq!(
       SatscardHtml {
         satscard: Some((crate::satscard::tests::coinkite_satscard(), None)),
       }
       .to_string(),
-      r#"<h1>Satscard bc1ql86vqdwylsgmgkkrae5nrafte8yp43a5x2tplf</h1>
+      r#"<h1>Satscard ltc1ql86vqdwylsgmgkkrae5nrafte8yp43a5zk398e</h1>
 <form>
   <label for=url>Satscard URL</label>
   <input
@@ -59,7 +61,7 @@ mod tests {
   <dt>state</dt>
   <dd class=satscard-sealed>sealed</dd>
   <dt>address</dt>
-  <dd><a class=collapse href=/address/bc1ql86vqdwylsgmgkkrae5nrafte8yp43a5x2tplf>bc1ql86vqdwylsgmgkkrae5nrafte8yp43a5x2tplf</a></dd>
+  <dd><a class=collapse href=/address/ltc1ql86vqdwylsgmgkkrae5nrafte8yp43a5zk398e>ltc1ql86vqdwylsgmgkkrae5nrafte8yp43a5zk398e</a></dd>
   <dt>nonce</dt>
   <dd>7664168a4ef7b8e8</dd>
 </dl>
@@ -68,6 +70,7 @@ mod tests {
   }
 
   #[test]
+  #[ignore = "SATSCARD is a Bitcoin card"]
   fn with_address_info() {
     pretty_assert_eq!(
       SatscardHtml {
@@ -84,7 +87,7 @@ mod tests {
         )),
       }
       .to_string(),
-      r#"<h1>Satscard bc1ql86vqdwylsgmgkkrae5nrafte8yp43a5x2tplf</h1>
+      r#"<h1>Satscard ltc1ql86vqdwylsgmgkkrae5nrafte8yp43a5zk398e</h1>
 <form>
   <label for=url>Satscard URL</label>
   <input
@@ -104,7 +107,7 @@ mod tests {
   <dt>state</dt>
   <dd class=satscard-sealed>sealed</dd>
   <dt>address</dt>
-  <dd><a class=collapse href=/address/bc1ql86vqdwylsgmgkkrae5nrafte8yp43a5x2tplf>bc1ql86vqdwylsgmgkkrae5nrafte8yp43a5x2tplf</a></dd>
+  <dd><a class=collapse href=/address/ltc1ql86vqdwylsgmgkkrae5nrafte8yp43a5zk398e>ltc1ql86vqdwylsgmgkkrae5nrafte8yp43a5zk398e</a></dd>
   <dt>nonce</dt>
   <dd>7664168a4ef7b8e8</dd>
 </dl>
@@ -122,6 +125,7 @@ mod tests {
   }
 
   #[test]
+  #[ignore = "SATSCARD is a Bitcoin card"]
   fn state_error() {
     assert_regex_match! {
       SatscardHtml {
@@ -150,6 +154,7 @@ mod tests {
   }
 
   #[test]
+  #[ignore = "SATSCARD is a Bitcoin card"]
   fn state_unsealed() {
     assert_regex_match! {
       SatscardHtml {

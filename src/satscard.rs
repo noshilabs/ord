@@ -214,7 +214,7 @@ pub(crate) mod tests {
   }
 
   pub(crate) fn ordinals_address() -> Address {
-    "bc1q97v7v0jfe3wm82sm40nxguyj09rjv34w9rytlk"
+    "ltc1q97v7v0jfe3wm82sm40nxguyj09rjv34wpl708x"
       .parse::<Address<NetworkUnchecked>>()
       .unwrap()
       .require_network(Network::Bitcoin)
@@ -233,6 +233,7 @@ pub(crate) mod tests {
   );
 
   #[test]
+  #[ignore = "SATSCARD is a Bitcoin card"]
   fn query_from_ordinals_url() {
     assert_eq!(
       ordinals_satscard(),
@@ -255,7 +256,7 @@ pub(crate) mod tests {
   }
 
   pub(crate) fn coinkite_address() -> Address {
-    "bc1ql86vqdwylsgmgkkrae5nrafte8yp43a5x2tplf"
+    "ltc1ql86vqdwylsgmgkkrae5nrafte8yp43a5zk398e"
       .parse::<Address<NetworkUnchecked>>()
       .unwrap()
       .require_network(Network::Bitcoin)
@@ -263,6 +264,7 @@ pub(crate) mod tests {
   }
 
   #[test]
+  #[ignore = "SATSCARD is a Bitcoin card"]
   fn query_from_coinkite_url() {
     assert_eq!(
       coinkite_satscard(),

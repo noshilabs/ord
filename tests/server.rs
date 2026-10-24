@@ -43,7 +43,7 @@ fn address_page_shows_outputs_and_sat_balance() {
   create_wallet(&core, &ord);
   core.mine_blocks(1);
 
-  let address = "bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4";
+  let address = "ltc1qw508d6qejxtdg4y5r3zarvary0c5xw7kgmn4n9";
 
   let send = CommandBuilder::new(format!("wallet send --fee-rate 13.3 {address} 2btc"))
     .core(&core)
@@ -74,7 +74,7 @@ fn address_page_shows_single_rune() {
 
   etch(&core, &ord, Rune(RUNE));
 
-  let address = "bcrt1qs758ursh4q9z627kt3pp5yysm78ddny6txaqgw";
+  let address = "rltc1qs758ursh4q9z627kt3pp5yysm78ddny64t8fls";
 
   CommandBuilder::new(format!(
     "--chain regtest --index-runes wallet send --fee-rate 1 {address} 1000:{}",
@@ -104,7 +104,7 @@ fn address_page_shows_multiple_runes() {
   etch(&core, &ord, Rune(RUNE));
   etch(&core, &ord, Rune(RUNE + 1));
 
-  let address = "bcrt1qs758ursh4q9z627kt3pp5yysm78ddny6txaqgw";
+  let address = "rltc1qs758ursh4q9z627kt3pp5yysm78ddny64t8fls";
 
   CommandBuilder::new(format!(
     "--chain regtest --index-runes wallet send --fee-rate 1 {address} 1000:{}",
@@ -148,7 +148,7 @@ fn address_page_shows_aggregated_runes_balance() {
 
   etch(&core, &ord, Rune(RUNE));
 
-  let address = "bcrt1qs758ursh4q9z627kt3pp5yysm78ddny6txaqgw";
+  let address = "rltc1qs758ursh4q9z627kt3pp5yysm78ddny64t8fls";
 
   CommandBuilder::new(format!(
     "--chain regtest --index-runes wallet send --fee-rate 1 {address} 250:{}",
@@ -188,7 +188,7 @@ fn address_page_shows_aggregated_inscriptions() {
 
   let (inscription_id_1, _reveal) = inscribe(&core, &ord);
 
-  let address = "bcrt1qs758ursh4q9z627kt3pp5yysm78ddny6txaqgw";
+  let address = "rltc1qs758ursh4q9z627kt3pp5yysm78ddny64t8fls";
 
   CommandBuilder::new(format!(
     "--chain regtest --index-runes wallet send --fee-rate 1 {address} {inscription_id_1}",
@@ -412,7 +412,7 @@ fn inscription_page_after_send() {
   );
 
   let txid = CommandBuilder::new(format!(
-    "wallet send --fee-rate 1 bc1qcqgs2pps4u4yedfyl5pysdjjncs8et5utseepv {inscription}"
+    "wallet send --fee-rate 1 ltc1qcqgs2pps4u4yedfyl5pysdjjncs8et5u0vraeu {inscription}"
   ))
   .core(&core)
   .ord(&ord)
@@ -425,7 +425,7 @@ fn inscription_page_after_send() {
   ord.assert_response_regex(
     format!("/inscription/{inscription}"),
     format!(
-      r".*<h1>Inscription 0</h1>.*<dt>address</dt>\s*<dd><a class=collapse href=/address/bc1qcqgs2pps4u4yedfyl5pysdjjncs8et5utseepv>bc1qcqgs2pps4u4yedfyl5pysdjjncs8et5utseepv</a></dd>.*<dt>location</dt>\s*<dd><a class=collapse href=/satpoint/{txid}:0:0>{txid}:0:0</a></dd>.*",
+      r".*<h1>Inscription 0</h1>.*<dt>address</dt>\s*<dd><a class=collapse href=/address/ltc1qcqgs2pps4u4yedfyl5pysdjjncs8et5u0vraeu>ltc1qcqgs2pps4u4yedfyl5pysdjjncs8et5u0vraeu</a></dd>.*<dt>location</dt>\s*<dd><a class=collapse href=/satpoint/{txid}:0:0>{txid}:0:0</a></dd>.*",
     ),
   )
 }
@@ -542,7 +542,7 @@ fn recursive_inscription_endpoint() {
   let mut inscription_recursive_json: api::InscriptionRecursive =
     serde_json::from_str(&response.text().unwrap()).unwrap();
 
-  assert_regex_match!(inscription_recursive_json.address.unwrap(), r"bc1p.*");
+  assert_regex_match!(inscription_recursive_json.address.unwrap(), r"ltc1p.*");
   inscription_recursive_json.address = None;
 
   pretty_assert_eq!(
@@ -636,7 +636,7 @@ fn expected_sat_time_is_rounded() {
   let core = mockcore::spawn();
 
   TestServer::spawn_with_args(&core, &[]).assert_response_regex(
-    "/sat/2099999997689999",
+    "/sat/8399999990759999",
     r".*<dt>timestamp</dt><dd><time>.* \d+:\d+:\d+ UTC</time> \(expected\)</dd>.*",
   );
 }
@@ -649,7 +649,7 @@ fn sat_page_shows_luck() {
 
   TestServer::spawn_with_args(&core, &["--index-sats"]).assert_response_regex(
     "/sat/0",
-    r#".*<dt>luck</dt><dd><span title="1 in 2048">11</span></dd>.*"#,
+    r#".*<dt>luck</dt><dd><span title="1 in 2">1</span></dd>.*"#,
   );
 }
 
@@ -687,7 +687,7 @@ fn all_endpoints_in_recursive_directory_return_json() {
 
   assert_eq!(
     ord_server.request("/r/blockhash").json::<String>().unwrap(),
-    "70a93647a8d559c7e7ff2df9bd875f5b726a2ff8ca3562003d257df5a4c47ae2"
+    "dd814654c6e0aa64de58823725a6645920ddd32750ce560a879dd160fa76200c"
   );
 
   assert_eq!(
@@ -695,7 +695,7 @@ fn all_endpoints_in_recursive_directory_return_json() {
       .request("/r/blockhash/0")
       .json::<String>()
       .unwrap(),
-    "000000000019d6689c085ae165831e934ff763ae46a2a6c172b3f1b60a8ce26f"
+    "12a765e31ffd4059bada1e25190f6e98c99d9714d334efa41a195a7e7e04bfe2"
   );
 
   assert!(ord_server.request("/blockhash").json::<String>().is_err());

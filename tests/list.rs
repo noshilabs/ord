@@ -7,7 +7,7 @@ use {
 fn output_found() {
   let core = mockcore::spawn();
   let output = CommandBuilder::new(
-    "--index-sats list 4a5e1e4baab89f3a32518a88c31bc87f618f76673e2cc77ab2127b7afdeda33b:0",
+    "--index-sats list 97ddfbbae6be97fd6cdf3e7ca13232a3afff2353e29badfab7f73011edd4ced9:0",
   )
   .core(&core)
   .run_and_deserialize_output::<Output>();
@@ -21,15 +21,15 @@ fn output_found() {
       runes: None,
       sat_ranges: Some(vec![Range {
         end: 50 * COIN_VALUE,
-        name: "nvtdijuwxlp".into(),
+        name: "bgmbqkqiqsxl".into(),
         offset: 0,
         rarity: "mythic".parse().unwrap(),
         size: 50 * COIN_VALUE,
         start: 0,
        }]),
-      script_pubkey: "OP_PUSHBYTES_65 04678afdb0fe5548271967f1a67130b7105cd6a828e03909a67962e0ea1f61deb649f6bc3f4cef38c4f35504e51ec112de5c384df7ba0b8d578a4c702b6bf11d5f OP_CHECKSIG".to_string(),
+      script_pubkey: "OP_PUSHBYTES_65 040184710fa689ad5023690c80f3a49c8f13f8d45b8c857fbcbc8bc4a8e4d3eb4b10f4d4604fa08dce601aaf0f470216fe1b51850b4acf21b179c45070ac7b03a9 OP_CHECKSIG".to_string(),
       spent: false,
-      transaction: "4a5e1e4baab89f3a32518a88c31bc87f618f76673e2cc77ab2127b7afdeda33b".to_string(),
+      transaction: "97ddfbbae6be97fd6cdf3e7ca13232a3afff2353e29badfab7f73011edd4ced9".to_string(),
       value: 5000000000,
     }
   );
@@ -50,7 +50,7 @@ fn output_not_found() {
 #[test]
 fn no_satoshi_index() {
   let core = mockcore::spawn();
-  CommandBuilder::new("list 4a5e1e4baab89f3a32518a88c31bc87f618f76673e2cc77ab2127b7afdeda33b:0")
+  CommandBuilder::new("list 97ddfbbae6be97fd6cdf3e7ca13232a3afff2353e29badfab7f73011edd4ced9:0")
     .core(&core)
     .expected_stderr("error: list requires index created with `--index-sats` flag\n")
     .expected_exit_code(1)

@@ -7,10 +7,10 @@ fn default() {
     .stdout_regex(
       r#"\{
   "batch_limit": null,
-  "bitcoin_data_dir": ".*(Bitcoin|bitcoin)",
+  "bitcoin_data_dir": ".*(Litecoin|litecoin)",
   "bitcoin_rpc_limit": 12,
   "bitcoin_rpc_password": null,
-  "bitcoin_rpc_url": "127.0.0.1:8332",
+  "bitcoin_rpc_url": "127.0.0.1:9332",
   "bitcoin_rpc_username": null,
   "chain": "mainnet",
   "commit_interval": 5000,

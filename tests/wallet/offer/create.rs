@@ -12,7 +12,7 @@ fn created_offer_is_correct() {
 
   let (inscription, _) = inscribe_with_options(&core, &ord, Some(9000), 0);
 
-  let address = "bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4"
+  let address = "ltc1qw508d6qejxtdg4y5r3zarvary0c5xw7kgmn4n9"
     .parse::<Address<NetworkUnchecked>>()
     .unwrap()
     .require_network(Network::Bitcoin)
@@ -196,7 +196,7 @@ fn offers_can_be_submitted() {
 
   let (inscription, _) = inscribe_with_options(&core, &ord, Some(9000), 0);
 
-  let address = "bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4"
+  let address = "ltc1qw508d6qejxtdg4y5r3zarvary0c5xw7kgmn4n9"
     .parse::<Address<NetworkUnchecked>>()
     .unwrap()
     .require_network(Network::Bitcoin)

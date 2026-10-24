@@ -33,7 +33,7 @@ fn send_amount_does_not_select_runic_utxos() {
 
   drain(&core, &ord);
 
-  CommandBuilder::new("--regtest --index-runes wallet send --fee-rate 1 bcrt1qs758ursh4q9z627kt3pp5yysm78ddny6txaqgw 600sat")
+  CommandBuilder::new("--regtest --index-runes wallet send --fee-rate 1 rltc1qs758ursh4q9z627kt3pp5yysm78ddny64t8fls 600sat")
     .core(&core)
     .ord(&ord)
     .expected_exit_code(1)
@@ -60,7 +60,7 @@ fn send_satpoint_does_not_send_runic_utxos() {
         wallet
         send
         --fee-rate 1
-        bcrt1qs758ursh4q9z627kt3pp5yysm78ddny6txaqgw
+        rltc1qs758ursh4q9z627kt3pp5yysm78ddny64t8fls
         {}:0
       ",
     etched.output.rune.unwrap().location.unwrap()
@@ -95,7 +95,7 @@ fn send_inscription_does_not_select_runic_utxos() {
         send
         --postage 10000sat
         --fee-rate 1
-        bcrt1qs758ursh4q9z627kt3pp5yysm78ddny6txaqgw
+        rltc1qs758ursh4q9z627kt3pp5yysm78ddny64t8fls
         {id}
       "))
     .core(&core)
@@ -200,7 +200,7 @@ fn sending_rune_does_not_send_inscription() {
        wallet send
        --postage 11111sat
        --fee-rate 0
-       bcrt1pyrmadgg78e38ewfv0an8c6eppk2fttv5vnuvz04yza60qau5va0saknu8k
+       rltc1pyrmadgg78e38ewfv0an8c6eppk2fttv5vnuvz04yza60qau5va0s44ergm
        1000:{rune}
      ",
   ))
@@ -261,7 +261,7 @@ fn split_does_not_select_inscribed_or_runic_utxos() {
       format!(
         "
 outputs:
-- address: bcrt1qs758ursh4q9z627kt3pp5yysm78ddny6txaqgw
+- address: rltc1qs758ursh4q9z627kt3pp5yysm78ddny64t8fls
   value: 20000 sat
   runes:
     {rune}: 1000
@@ -291,7 +291,7 @@ fn offer_create_does_not_select_non_cardinal_utxos() {
     wallet \
     send \
     --fee-rate 0 \
-    bcrt1qs758ursh4q9z627kt3pp5yysm78ddny6txaqgw \
+    rltc1qs758ursh4q9z627kt3pp5yysm78ddny64t8fls \
     {inscription}"
   ))
   .core(&core)

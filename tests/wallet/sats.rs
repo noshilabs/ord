@@ -49,13 +49,13 @@ fn sats_from_tsv_success() {
   let second_coinbase = core.mine_blocks(1)[0].txdata[0].compute_txid();
 
   let output = CommandBuilder::new("--index-sats wallet sats --tsv foo.tsv")
-    .write("foo.tsv", "nvtcsezkbtg")
+    .write("foo.tsv", "bgmbpulndxfc")
     .core(&core)
     .ord(&ord)
     .run_and_deserialize_output::<OutputTsv>();
 
   assert_eq!(
-    output.found["nvtcsezkbtg"].to_string(),
+    output.found["bgmbpulndxfc"].to_string(),
     format!("{second_coinbase}:0:1")
   );
 }

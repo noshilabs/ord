@@ -22,7 +22,7 @@ mod tests {
 
   fn setup() -> AddressHtml {
     AddressHtml {
-      address: Address::from_str("bc1phuq0vkls6w926zdaem6x9n02z2gg7j2xfudgwddyey7uyquarlgsh40ev8")
+      address: Address::from_str("ltc1phuq0vkls6w926zdaem6x9n02z2gg7j2xfudgwddyey7uyquarlgs53pfkz")
         .unwrap()
         .require_network(Network::Bitcoin)
         .unwrap(),
@@ -61,7 +61,7 @@ mod tests {
   fn test_address_rendering() {
     let address_html = setup();
     let expected_pattern =
-      r#".*<h1>Address bc1phuq0vkls6w926zdaem6x9n02z2gg7j2xfudgwddyey7uyquarlgsh40ev8</h1>.*"#;
+      r#".*<h1>Address ltc1phuq0vkls6w926zdaem6x9n02z2gg7j2xfudgwddyey7uyquarlgs53pfkz</h1>.*"#;
     assert_regex_match!(address_html, expected_pattern);
   }
 

@@ -531,13 +531,13 @@ fn inscribe_to_address_on_different_network() {
   core.mine_blocks(1);
 
   CommandBuilder::new(
-    "wallet inscribe --destination tb1qsgx55dp6gn53tsmyjjv4c2ye403hgxynxs0dnm --file degenerate.png --fee-rate 1"
+    "wallet inscribe --destination tltc1qsgx55dp6gn53tsmyjjv4c2ye403hgxynlcdnrj --file degenerate.png --fee-rate 1"
   )
   .write("degenerate.png", [1; 520])
   .core(&core)
   .ord(&ord)
   .expected_exit_code(1)
-  .stderr_regex("error: validation error\n\nbecause:\n- address tb1qsgx55dp6gn53tsmyjjv4c2ye403hgxynxs0dnm is not valid on bitcoin\n")
+  .stderr_regex("error: validation error\n\nbecause:\n- address tltc1qsgx55dp6gn53tsmyjjv4c2ye403hgxynlcdnrj is not valid on bitcoin\n")
   .run_and_extract_stdout();
 }
 
@@ -1294,7 +1294,7 @@ fn inscription_with_delegate_returns_effective_content_type() {
 
   let inscription_json: api::Inscription =
     serde_json::from_str(&json_response.text().unwrap()).unwrap();
-  assert_regex_match!(inscription_json.address.unwrap(), r"bc1p.*");
+  assert_regex_match!(inscription_json.address.unwrap(), r"ltc1p.*");
 
   assert_eq!(inscription_json.content_type, Some("audio/wav".to_string()));
   assert_eq!(

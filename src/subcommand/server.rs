@@ -3043,8 +3043,8 @@ mod tests {
   #[test]
   fn search_for_blockhash_returns_block() {
     TestServer::new().assert_redirect(
-      "/search/000000000019d6689c085ae165831e934ff763ae46a2a6c172b3f1b60a8ce26f",
-      "/block/000000000019d6689c085ae165831e934ff763ae46a2a6c172b3f1b60a8ce26f",
+      "/search/12a765e31ffd4059bada1e25190f6e98c99d9714d334efa41a195a7e7e04bfe2",
+      "/block/12a765e31ffd4059bada1e25190f6e98c99d9714d334efa41a195a7e7e04bfe2",
     );
   }
 
@@ -3214,20 +3214,20 @@ mod tests {
     server.assert_redirect("/FO•O", "/rune/FO•O");
     server.assert_redirect("/0:0", "/rune/0:0");
     server.assert_redirect(
-      "/4a5e1e4baab89f3a32518a88c31bc87f618f76673e2cc77ab2127b7afdeda33b:0",
-      "/output/4a5e1e4baab89f3a32518a88c31bc87f618f76673e2cc77ab2127b7afdeda33b:0",
+      "/97ddfbbae6be97fd6cdf3e7ca13232a3afff2353e29badfab7f73011edd4ced9:0",
+      "/output/97ddfbbae6be97fd6cdf3e7ca13232a3afff2353e29badfab7f73011edd4ced9:0",
     );
     server.assert_redirect(
       "/4273262611454246626680278280877079635139930168289368354696278617:0",
       "/output/4273262611454246626680278280877079635139930168289368354696278617:0",
     );
     server.assert_redirect(
-      "/4a5e1e4baab89f3a32518a88c31bc87f618f76673e2cc77ab2127b7afdeda33b:0:0",
-      "/satpoint/4a5e1e4baab89f3a32518a88c31bc87f618f76673e2cc77ab2127b7afdeda33b:0:0",
+      "/97ddfbbae6be97fd6cdf3e7ca13232a3afff2353e29badfab7f73011edd4ced9:0:0",
+      "/satpoint/97ddfbbae6be97fd6cdf3e7ca13232a3afff2353e29badfab7f73011edd4ced9:0:0",
     );
     server.assert_redirect(
-      "/000000000019d6689c085ae165831e934ff763ae46a2a6c172b3f1b60a8ce26f",
-      "/block/000000000019d6689c085ae165831e934ff763ae46a2a6c172b3f1b60a8ce26f",
+      "/12a765e31ffd4059bada1e25190f6e98c99d9714d334efa41a195a7e7e04bfe2",
+      "/block/12a765e31ffd4059bada1e25190f6e98c99d9714d334efa41a195a7e7e04bfe2",
     );
     server.assert_redirect(
       "/000000000000000000000000000000000000000000000000000000000000000f",
@@ -3238,16 +3238,16 @@ mod tests {
       "/tx/4273262611454246626680278280877079635139930168289368354696278617",
     );
     server.assert_redirect(
-      "/bc1p5d7rjq7g6rdk2yhzks9smlaqtedr4dekq08ge8ztwac72sfr9rusxg3297",
-      "/address/bc1p5d7rjq7g6rdk2yhzks9smlaqtedr4dekq08ge8ztwac72sfr9rusxg3297",
+      "/ltc1p5d7rjq7g6rdk2yhzks9smlaqtedr4dekq08ge8ztwac72sfr9rus9vl6lm",
+      "/address/ltc1p5d7rjq7g6rdk2yhzks9smlaqtedr4dekq08ge8ztwac72sfr9rus9vl6lm",
     );
     server.assert_redirect(
-      "/bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq",
-      "/address/bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq",
+      "/ltc1qar0srrr7xfkvy5l643lydnw9re59gtzz24wl4s",
+      "/address/ltc1qar0srrr7xfkvy5l643lydnw9re59gtzz24wl4s",
     );
     server.assert_redirect(
-      "/1BvBMSEYstWetqTFn5Au4m4GFg7xJaNVN2",
-      "/address/1BvBMSEYstWetqTFn5Au4m4GFg7xJaNVN2",
+      "/LW98ceYNxYki9e9QxDACLn82TtVEPm4qmy",
+      "/address/LW98ceYNxYki9e9QxDACLn82TtVEPm4qmy",
     );
 
     server.assert_response_regex("/hello", StatusCode::NOT_FOUND, "");
@@ -3367,8 +3367,8 @@ mod tests {
       RuneNotFoundHtml {
         rune: Rune(0),
         unlock: Some((
-          Height(209999),
-          Blocktime::Expected(DateTime::from_timestamp(125998800, 0).unwrap()),
+          Height(839999),
+          Blocktime::Expected(DateTime::from_timestamp(125999700, 0).unwrap()),
         )),
       },
     );
@@ -4041,7 +4041,7 @@ mod tests {
     assert_eq!(response.status(), StatusCode::OK);
     assert_eq!(
       response.text().unwrap(),
-      "000000000019d6689c085ae165831e934ff763ae46a2a6c172b3f1b60a8ce26f"
+      "12a765e31ffd4059bada1e25190f6e98c99d9714d334efa41a195a7e7e04bfe2"
     );
   }
 
@@ -4054,7 +4054,7 @@ mod tests {
     assert_eq!(response.status(), StatusCode::OK);
     assert_eq!(
       response.text().unwrap(),
-      "000000000019d6689c085ae165831e934ff763ae46a2a6c172b3f1b60a8ce26f"
+      "12a765e31ffd4059bada1e25190f6e98c99d9714d334efa41a195a7e7e04bfe2"
     );
   }
 
@@ -4065,7 +4065,7 @@ mod tests {
     let response = test_server.get("/blocktime");
 
     assert_eq!(response.status(), StatusCode::OK);
-    assert_eq!(response.text().unwrap(), "1231006505");
+    assert_eq!(response.text().unwrap(), "1317972665");
   }
 
   #[test]
@@ -4086,7 +4086,7 @@ mod tests {
   #[test]
   fn sat_name() {
     TestServer::new().assert_response_regex(
-      "/sat/nvtdijuwxlp",
+      "/sat/bgmbqkqiqsxl",
       StatusCode::OK,
       ".*<h1>Sat 0</h1>.*",
     );
@@ -4113,9 +4113,9 @@ mod tests {
   #[test]
   fn sat_out_of_range() {
     TestServer::new().assert_response(
-      "/sat/2099999997690000",
+      "/sat/8399999990760000",
       StatusCode::BAD_REQUEST,
-      "Invalid URL: failed to parse sat `2099999997690000`: invalid integer range",
+      "Invalid URL: failed to parse sat `8399999990760000`: invalid integer range",
     );
   }
 
@@ -4130,7 +4130,7 @@ mod tests {
 
   #[test]
   fn output_with_sat_index() {
-    let txid = "4a5e1e4baab89f3a32518a88c31bc87f618f76673e2cc77ab2127b7afdeda33b";
+    let txid = "97ddfbbae6be97fd6cdf3e7ca13232a3afff2353e29badfab7f73011edd4ced9";
     TestServer::builder()
       .index_sats()
       .build()
@@ -4188,7 +4188,7 @@ mod tests {
 
   #[test]
   fn output_without_sat_index() {
-    let txid = "4a5e1e4baab89f3a32518a88c31bc87f618f76673e2cc77ab2127b7afdeda33b";
+    let txid = "97ddfbbae6be97fd6cdf3e7ca13232a3afff2353e29badfab7f73011edd4ced9";
     TestServer::new().assert_response_regex(
       format!("/output/{txid}:0"),
       StatusCode::OK,
@@ -4410,7 +4410,7 @@ mod tests {
     TestServer::new().assert_response_regex(
       "/sat/0",
       StatusCode::OK,
-      ".*<dt>timestamp</dt><dd><time>2009-01-03 18:15:05 UTC</time></dd>.*",
+      ".*<dt>timestamp</dt><dd><time>2011-10-07 07:31:05 UTC</time></dd>.*",
     );
   }
 
@@ -4529,9 +4529,9 @@ mod tests {
     test_server.mine_blocks(1);
 
     test_server.assert_response(
-      "/r/tx/4a5e1e4baab89f3a32518a88c31bc87f618f76673e2cc77ab2127b7afdeda33b",
+      "/r/tx/97ddfbbae6be97fd6cdf3e7ca13232a3afff2353e29badfab7f73011edd4ced9",
       StatusCode::OK,
-      "\"01000000010000000000000000000000000000000000000000000000000000000000000000ffffffff4d04ffff001d0104455468652054696d65732030332f4a616e2f32303039204368616e63656c6c6f72206f6e206272696e6b206f66207365636f6e64206261696c6f757420666f722062616e6b73ffffffff0100f2052a01000000434104678afdb0fe5548271967f1a67130b7105cd6a828e03909a67962e0ea1f61deb649f6bc3f4cef38c4f35504e51ec112de5c384df7ba0b8d578a4c702b6bf11d5fac00000000\""
+      "\"01000000010000000000000000000000000000000000000000000000000000000000000000ffffffff4804ffff001d0104404e592054696d65732030352f4f63742f32303131205374657665204a6f62732c204170706c65e280997320566973696f6e6172792c2044696573206174203536ffffffff0100f2052a010000004341040184710fa689ad5023690c80f3a49c8f13f8d45b8c857fbcbc8bc4a8e4d3eb4b10f4d4604fa08dce601aaf0f470216fe1b51850b4acf21b179c45070ac7b03a9ac00000000\""
     );
   }
 
@@ -4586,7 +4586,7 @@ mod tests {
   fn rare_with_sat_index() {
     let server = TestServer::builder().index_sats().build();
 
-    let genesis = "0\t4a5e1e4baab89f3a32518a88c31bc87f618f76673e2cc77ab2127b7afdeda33b:0:0";
+    let genesis = "0\t97ddfbbae6be97fd6cdf3e7ca13232a3afff2353e29badfab7f73011edd4ced9:0:0";
 
     for _ in 0..2 {
       server.assert_response(
@@ -4646,7 +4646,7 @@ mod tests {
       .assert_response_regex(
         "/sat/0",
         StatusCode::OK,
-        ".*>4a5e1e4baab89f3a32518a88c31bc87f618f76673e2cc77ab2127b7afdeda33b:0:0<.*",
+        ".*>97ddfbbae6be97fd6cdf3e7ca13232a3afff2353e29badfab7f73011edd4ced9:0:0<.*",
       );
   }
 
@@ -4666,7 +4666,7 @@ mod tests {
     TestServer::new().assert_response_regex(
       "/input/0/0/0",
       StatusCode::OK,
-      ".*<title>Input /0/0/0</title>.*<h1>Input /0/0/0</h1>.*<dt>text</dt><dd>.*The Times 03/Jan/2009 Chancellor on brink of second bailout for banks</dd>.*",
+      ".*<title>Input /0/0/0</title>.*<h1>Input /0/0/0</h1>.*<dt>text</dt><dd>.*NY Times 05/Oct/2011 Steve Jobs, Apple’s Visionary, Dies at 56</dd>.*",
     );
   }
 
@@ -5255,7 +5255,7 @@ mod tests {
     server.assert_response_regex(
       format!("/inscription/{}", InscriptionId { txid, index: 0 }),
       StatusCode::OK,
-      r".*<dt>sat</dt>\s*<dd><a href=/sat/5000000000>5000000000</a></dd>\s*<dt>sat name</dt>\s*<dd><a href=/sat/nvtcsezkbth>nvtcsezkbth</a></dd>\s*<dt>preview</dt>.*",
+      r".*<dt>sat</dt>\s*<dd><a href=/sat/5000000000>5000000000</a></dd>\s*<dt>sat name</dt>\s*<dd><a href=/sat/bgmbpulndxfd>bgmbpulndxfd</a></dd>\s*<dt>preview</dt>.*",
     );
   }
 
@@ -8652,7 +8652,7 @@ next
         },
         timestamp: 2,
         value: Some(50 * COIN_VALUE),
-        address: Some("bcrt1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqdku202".to_string())
+        address: Some("rltc1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqnmxrc5".to_string())
       }
     );
 
@@ -8682,7 +8682,7 @@ next
         },
         timestamp: 2,
         value: Some(50 * COIN_VALUE),
-        address: Some("bcrt1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqdku202".to_string())
+        address: Some("rltc1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqnmxrc5".to_string())
       }
     );
 
@@ -8705,7 +8705,7 @@ next
         },
         timestamp: 2,
         value: Some(50 * COIN_VALUE),
-        address: Some("bcrt1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqdku202".to_string())
+        address: Some("rltc1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqnmxrc5".to_string())
       }
     );
   }
@@ -8814,7 +8814,7 @@ next
         },
         timestamp: 2,
         value: Some(50 * COIN_VALUE),
-        address: Some("bcrt1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqdku202".to_string())
+        address: Some("rltc1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqnmxrc5".to_string())
       }
     );
 
@@ -8863,11 +8863,11 @@ next
       api::BlockInfo {
         average_fee: 0,
         average_fee_rate: 0,
-        bits: 486604799,
+        bits: 504365040,
         chainwork: [0; 32],
         confirmations: 0,
         difficulty: 0.0,
-        hash: "000000000019d6689c085ae165831e934ff763ae46a2a6c172b3f1b60a8ce26f"
+        hash: "12a765e31ffd4059bada1e25190f6e98c99d9714d334efa41a195a7e7e04bfe2"
           .parse()
           .unwrap(),
         feerate_percentiles: [0, 0, 0, 0, 0],
@@ -8884,7 +8884,7 @@ next
         nonce: 0,
         previous_block: None,
         subsidy: 0,
-        target: "00000000ffff0000000000000000000000000000000000000000000000000000"
+        target: "00000ffff0000000000000000000000000000000000000000000000000000000"
           .parse()
           .unwrap(),
         timestamp: 0,
@@ -8907,7 +8907,7 @@ next
         chainwork: [0; 32],
         confirmations: 0,
         difficulty: 0.0,
-        hash: "56d05060a0280d0712d113f25321158747310ece87ea9e299bde06cf385b8d85"
+        hash: "289e060d550847e8460ccd447d2253a0848cc0c12a5e3463b978ca30d3d038d6"
           .parse()
           .unwrap(),
         feerate_percentiles: [0, 0, 0, 0, 0],
@@ -9092,7 +9092,7 @@ next
         },
         timestamp: 2,
         value: Some(50 * COIN_VALUE),
-        address: Some("bcrt1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqdku202".to_string())
+        address: Some("rltc1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqnmxrc5".to_string())
       }
     );
 
@@ -9201,6 +9201,7 @@ next
   }
 
   #[test]
+  #[ignore = "SATSCARD is a Bitcoin card"]
   fn satscard_display_without_address_index() {
     TestServer::builder()
       .chain(Chain::Mainnet)
@@ -9214,6 +9215,7 @@ next
   }
 
   #[test]
+  #[ignore = "SATSCARD is a Bitcoin card"]
   fn satscard_coinkite_display_with_address_index_empty() {
     TestServer::builder()
       .chain(Chain::Mainnet)
@@ -9238,6 +9240,7 @@ next
   }
 
   #[test]
+  #[ignore = "SATSCARD is a Bitcoin card"]
   fn satscard_ordinals_display_with_address_index_empty() {
     TestServer::builder()
       .chain(Chain::Mainnet)

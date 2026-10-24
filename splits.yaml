@@ -5,11 +5,11 @@
 #   value: output bitcoin value (optional, defaults to minimal-non dust value for `address`)
 #   runes: output rune value map (values respect rune divisibility)
 outputs:
-- address: bc1p5d7rjq7g6rdk2yhzks9smlaqtedr4dekq08ge8ztwac72sfr9rusxg3297
+- address: ltc1p5d7rjq7g6rdk2yhzks9smlaqtedr4dekq08ge8ztwac72sfr9rus9vl6lm
   value: 10 sat
   runes:
     UNCOMMON•GOODS: 1234
     GRIEF•WAGE: 5000000
-- address: 3J98t1WpEZ73CNmQviecrnyiWrnqRhWNLy
+- address: MQMHBtvnBfxTzt3K2bdxgSE7qZPHSXWsGM
   runes:
     HELLO•WORLD: 22.5

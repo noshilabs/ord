@@ -19,11 +19,11 @@ fn label() {
     .run_and_extract_stdout();
 
   assert!(
-    output.contains(r#"\"name\":\"nvtcsezkbth\",\"number\":5000000000,\"rarity\":\"uncommon\""#)
+    output.contains(r#"\"name\":\"bgmbpulndxfd\",\"number\":5000000000,\"rarity\":\"uncommon\""#)
   );
 
   assert!(
-    output.contains(r#"\"name\":\"nvtccadxgaz\",\"number\":10000000000,\"rarity\":\"uncommon\""#)
+    output.contains(r#"\"name\":\"bgmbpegrrbmv\",\"number\":10000000000,\"rarity\":\"uncommon\""#)
   );
 
   assert!(output.contains(&inscription.to_string()));

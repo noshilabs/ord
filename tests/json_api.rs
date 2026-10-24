@@ -11,7 +11,7 @@ fn get_sat_without_sat_index() {
   let core = mockcore::spawn();
 
   let response =
-    TestServer::spawn_with_server_args(&core, &[], &[]).json_request("/sat/2099999997689999");
+    TestServer::spawn_with_server_args(&core, &[], &[]).json_request("/sat/8399999990759999");
 
   assert_eq!(response.status(), StatusCode::OK);
 
@@ -24,14 +24,14 @@ fn get_sat_without_sat_index() {
     sat_json,
     api::Sat {
       address: None,
-      number: 2099999997689999,
-      decimal: "6929999.0".into(),
-      degree: "5°209999′1007″0‴".into(),
+      number: 8399999990759999,
+      decimal: "27719999.0".into(),
+      degree: "10°839999′2015″0‴".into(),
       name: "a".into(),
-      block: 6929999,
-      cycle: 5,
+      block: 27719999,
+      cycle: 10,
       epoch: 32,
-      period: 3437,
+      period: 13749,
       offset: 0,
       rarity: Rarity::Uncommon,
       percentile: "100%".into(),
@@ -59,7 +59,7 @@ fn get_sat_with_inscription_and_sat_index() {
 
   let mut sat_json: api::Sat = serde_json::from_str(&response.text().unwrap()).unwrap();
 
-  assert_regex_match!(sat_json.address.unwrap(), r"bc1p.*");
+  assert_regex_match!(sat_json.address.unwrap(), r"ltc1p.*");
   sat_json.address = None;
 
   pretty_assert_eq!(
@@ -69,14 +69,14 @@ fn get_sat_with_inscription_and_sat_index() {
       number: 50 * COIN_VALUE,
       decimal: "1.0".into(),
       degree: "0°1′1″0‴".into(),
-      name: "nvtcsezkbth".into(),
+      name: "bgmbpulndxfd".into(),
       block: 1,
       cycle: 0,
       epoch: 0,
       period: 0,
       offset: 0,
       rarity: Rarity::Uncommon,
-      percentile: "0.00023809523835714296%".into(),
+      percentile: "0.00005952380958928572%".into(),
       satpoint: Some(SatPoint::from_str(&format!("{}:{}:{}", reveal, 0, 0)).unwrap()),
       timestamp: 1,
       inscriptions: vec![inscription_id],
@@ -118,7 +118,7 @@ fn get_sat_with_inscription_on_common_sat_and_more_inscriptions() {
 
   let mut sat_json: api::Sat = serde_json::from_str(&response.text().unwrap()).unwrap();
 
-  assert_regex_match!(sat_json.address.unwrap(), r"bc1p.*");
+  assert_regex_match!(sat_json.address.unwrap(), r"ltc1p.*");
   sat_json.address = None;
 
   pretty_assert_eq!(
@@ -128,14 +128,14 @@ fn get_sat_with_inscription_on_common_sat_and_more_inscriptions() {
       number: 3 * 50 * COIN_VALUE + 1,
       decimal: "3.1".into(),
       degree: "0°3′3″1‴".into(),
-      name: "nvtblvikkiq".into(),
+      name: "bgmboobwefum".into(),
       block: 3,
       cycle: 0,
       epoch: 0,
       period: 0,
       offset: 1,
       rarity: Rarity::Common,
-      percentile: "0.000714285715119048%".into(),
+      percentile: "0.00017857142877976192%".into(),
       satpoint: Some(SatPoint::from_str(&format!("{}:{}:{}", reveal, 0, 0)).unwrap()),
       timestamp: 3,
       inscriptions: vec![inscription_id],
@@ -160,7 +160,7 @@ fn get_inscription() {
 
   let mut inscription_json: api::Inscription =
     serde_json::from_str(&response.text().unwrap()).unwrap();
-  assert_regex_match!(inscription_json.address.unwrap(), r"bc1p.*");
+  assert_regex_match!(inscription_json.address.unwrap(), r"ltc1p.*");
   inscription_json.address = None;
 
   pretty_assert_eq!(
@@ -217,7 +217,7 @@ fn get_inscription_with_metaprotocol_and_properties() {
 
   let mut inscription_json: api::Inscription =
     serde_json::from_str(&response.text().unwrap()).unwrap();
-  assert_regex_match!(inscription_json.address.unwrap(), r"bc1p.*");
+  assert_regex_match!(inscription_json.address.unwrap(), r"ltc1p.*");
   inscription_json.address = None;
 
   pretty_assert_eq!(
@@ -465,7 +465,7 @@ fn get_output() {
     output_json,
     api::Output {
       address: Some(
-        "bc1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq9e75rs"
+        "ltc1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqp9ysmq"
           .parse()
           .unwrap()
       ),
@@ -484,7 +484,7 @@ fn get_output() {
         (15000000000, 20000000000,),
       ],),
       script_pubkey: ScriptBuf::from(
-        "bc1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq9e75rs"
+        "ltc1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqp9ysmq"
           .parse::<Address<NetworkUnchecked>>()
           .unwrap()
           .assume_checked()
@@ -501,7 +501,7 @@ fn json_request_fails_when_disabled() {
   let core = mockcore::spawn();
 
   let response = TestServer::spawn_with_server_args(&core, &[], &["--disable-json-api"])
-    .json_request("/sat/2099999997689999");
+    .json_request("/sat/8399999990759999");
 
   assert_eq!(response.status(), StatusCode::NOT_ACCEPTABLE);
 }
@@ -521,10 +521,10 @@ fn get_block() {
   assert_eq!(
     block_json,
     api::Block {
-      hash: "000000000019d6689c085ae165831e934ff763ae46a2a6c172b3f1b60a8ce26f"
+      hash: "12a765e31ffd4059bada1e25190f6e98c99d9714d334efa41a195a7e7e04bfe2"
         .parse::<BlockHash>()
         .unwrap(),
-      target: "00000000ffff0000000000000000000000000000000000000000000000000000"
+      target: "00000ffff0000000000000000000000000000000000000000000000000000000"
         .parse::<BlockHash>()
         .unwrap(),
       best_height: 1,
@@ -638,7 +638,7 @@ fn get_status() {
       inscriptions: 1,
       json_api: true,
       lost_sats: 0,
-      minimum_rune_for_next_block: Rune(99218849511960410),
+      minimum_rune_for_next_block: Rune(99239298574102199),
       rune_index: true,
       runes: 0,
       sat_index: true,
@@ -829,7 +829,7 @@ fn outputs_address() {
 
   create_wallet(&core, &ord);
 
-  let address = "bcrt1qs758ursh4q9z627kt3pp5yysm78ddny6txaqgw";
+  let address = "rltc1qs758ursh4q9z627kt3pp5yysm78ddny64t8fls";
 
   let (inscription_id, reveal) = inscribe(&core, &ord);
 
@@ -1024,7 +1024,7 @@ fn outputs_address_returns_400_for_missing_indices() {
     ],
   );
 
-  let address = "bcrt1qs758ursh4q9z627kt3pp5yysm78ddny6txaqgw";
+  let address = "rltc1qs758ursh4q9z627kt3pp5yysm78ddny64t8fls";
 
   let inscriptions_response = ord.json_request(format!("/outputs/{address}?type=inscribed"));
   assert_eq!(inscriptions_response.status(), StatusCode::BAD_REQUEST);
@@ -1041,7 +1041,7 @@ fn outputs_address_returns_400_for_missing_rune_index() {
   let core = mockcore::builder().network(Network::Regtest).build();
   let ord = TestServer::spawn_with_args(&core, &["--index-addresses", "--regtest"]);
 
-  let address = "bcrt1qs758ursh4q9z627kt3pp5yysm78ddny6txaqgw";
+  let address = "rltc1qs758ursh4q9z627kt3pp5yysm78ddny64t8fls";
 
   let inscriptions_response = ord.json_request(format!("/outputs/{address}?type=inscribed"));
   assert_eq!(inscriptions_response.status(), StatusCode::BAD_REQUEST);

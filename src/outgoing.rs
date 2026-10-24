@@ -113,7 +113,10 @@ mod tests {
       assert_eq!(s.parse::<Outgoing>().unwrap(), outgoing);
     }
 
-    case("nvtdijuwxlp", Outgoing::Sat("nvtdijuwxlp".parse().unwrap()));
+    case(
+      "bgmbqkqiqsxl",
+      Outgoing::Sat("bgmbqkqiqsxl".parse().unwrap()),
+    );
     case("a", Outgoing::Sat("a".parse().unwrap()));
 
     case(
@@ -196,7 +199,10 @@ mod tests {
       assert_eq!(s, outgoing.to_string());
     }
 
-    case("nvtdijuwxlp", Outgoing::Sat("nvtdijuwxlp".parse().unwrap()));
+    case(
+      "bgmbqkqiqsxl",
+      Outgoing::Sat("bgmbqkqiqsxl".parse().unwrap()),
+    );
     case("a", Outgoing::Sat("a".parse().unwrap()));
 
     case(
@@ -250,9 +256,9 @@ mod tests {
     }
 
     case(
-      "nvtdijuwxlp",
-      "\"nvtdijuwxlp\"",
-      Outgoing::Sat("nvtdijuwxlp".parse().unwrap()),
+      "bgmbqkqiqsxl",
+      "\"bgmbqkqiqsxl\"",
+      Outgoing::Sat("bgmbqkqiqsxl".parse().unwrap()),
     );
     case("a", "\"a\"", Outgoing::Sat("a".parse().unwrap()));
 

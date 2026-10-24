@@ -153,7 +153,7 @@ fn drain(core: &mockcore::Handle, ord: &TestServer) {
       --index-runes
       wallet send
       --fee-rate 0
-      bcrt1pyrmadgg78e38ewfv0an8c6eppk2fttv5vnuvz04yza60qau5va0saknu8k
+      rltc1pyrmadgg78e38ewfv0an8c6eppk2fttv5vnuvz04yza60qau5va0s44ergm
       {}sat
     ",
     balance.cardinal

@@ -95,12 +95,12 @@ mod tests {
       output_ranges(vec![
         (50 * COIN_VALUE, 55 * COIN_VALUE),
         (10, 100),
-        (1050000000000000, 1150000000000000),
+        (4200000000000000, 4300000000000000),
       ]),
       vec![
         Range {
           end: 55 * COIN_VALUE,
-          name: "nvtcsezkbth".to_string(),
+          name: "bgmbpulndxfd".to_string(),
           offset: 0,
           rarity: Rarity::Uncommon,
           size: 5 * COIN_VALUE,
@@ -108,19 +108,19 @@ mod tests {
         },
         Range {
           end: 100,
-          name: "nvtdijuwxlf".to_string(),
+          name: "bgmbqkqiqsxb".to_string(),
           offset: 5 * COIN_VALUE,
           rarity: Rarity::Common,
           size: 90,
           start: 10,
         },
         Range {
-          end: 1150000000000000,
-          name: "gkjbdrhkfqf".to_string(),
+          end: 4300000000000000,
+          name: "acsnhrugrzpx".to_string(),
           offset: 5 * COIN_VALUE + 90,
           rarity: Rarity::Epic,
           size: 100000000000000,
-          start: 1050000000000000,
+          start: 4200000000000000,
         }
       ]
     )
