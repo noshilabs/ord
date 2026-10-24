@@ -48,14 +48,13 @@ impl Rune {
   }
 
   pub fn first_rune_height(network: Network) -> u32 {
-    SUBSIDY_HALVING_INTERVAL
-      * match network {
-        Network::Bitcoin => 4,
-        Network::Regtest => 0,
-        Network::Signet => 0,
-        Network::Testnet => 12,
-        _ => 0,
-      }
+    match network {
+      Network::Bitcoin => 2_675_600,
+      Network::Regtest => 0,
+      Network::Signet => 0,
+      Network::Testnet => SUBSIDY_HALVING_INTERVAL * 3,
+      _ => 0,
+    }
   }
 
   pub fn minimum_at_height(network: Network, height: Height) -> Self {
@@ -279,63 +278,63 @@ mod tests {
       assert!(unlock_height <= height);
 
       if unlock_height == 0 {
-        assert!(height < SUBSIDY_HALVING_INTERVAL * 4);
+        assert!(height < 2_675_600);
       }
     }
 
-    const START: u32 = SUBSIDY_HALVING_INTERVAL * 4;
+    const START: u32 = 2_675_600;
     const END: u32 = START + SUBSIDY_HALVING_INTERVAL;
 
     case(0, "AAAAAAAAAAAAA");
     case(START / 2, "AAAAAAAAAAAAA");
-    case(START, "ZZYZXBRKWXVA");
-    case(START + 1, "ZZXZUDIVTVQA");
+    case(START, "ZZZTMGXWFSYU");
+    case(START + 1, "ZZZMYNVSLLXN");
     case(END - 1, "A");
     case(END, "A");
     case(END + 1, "A");
     case(u32::MAX, "A");
 
     case(START + Rune::UNLOCK_INTERVAL * 00 - 1, "AAAAAAAAAAAAA");
-    case(START + Rune::UNLOCK_INTERVAL * 00 + 0, "ZZYZXBRKWXVA");
-    case(START + Rune::UNLOCK_INTERVAL * 00 + 1, "ZZXZUDIVTVQA");
+    case(START + Rune::UNLOCK_INTERVAL * 00 + 0, "ZZZTMGXWFSYU");
+    case(START + Rune::UNLOCK_INTERVAL * 00 + 1, "ZZZMYNVSLLXN");
 
     case(START + Rune::UNLOCK_INTERVAL * 01 - 1, "AAAAAAAAAAAA");
-    case(START + Rune::UNLOCK_INTERVAL * 01 + 0, "ZZYZXBRKWXV");
-    case(START + Rune::UNLOCK_INTERVAL * 01 + 1, "ZZXZUDIVTVQ");
+    case(START + Rune::UNLOCK_INTERVAL * 01 + 0, "ZZZTMGXWFSZ");
+    case(START + Rune::UNLOCK_INTERVAL * 01 + 1, "ZZZMYNVSLLY");
 
     case(START + Rune::UNLOCK_INTERVAL * 02 - 1, "AAAAAAAAAAA");
-    case(START + Rune::UNLOCK_INTERVAL * 02 + 0, "ZZYZXBRKWY");
-    case(START + Rune::UNLOCK_INTERVAL * 02 + 1, "ZZXZUDIVTW");
+    case(START + Rune::UNLOCK_INTERVAL * 02 + 0, "ZZZTMGXWFT");
+    case(START + Rune::UNLOCK_INTERVAL * 02 + 1, "ZZZMYNVSLM");
 
     case(START + Rune::UNLOCK_INTERVAL * 03 - 1, "AAAAAAAAAA");
-    case(START + Rune::UNLOCK_INTERVAL * 03 + 0, "ZZYZXBRKX");
-    case(START + Rune::UNLOCK_INTERVAL * 03 + 1, "ZZXZUDIVU");
+    case(START + Rune::UNLOCK_INTERVAL * 03 + 0, "ZZZTMGXWG");
+    case(START + Rune::UNLOCK_INTERVAL * 03 + 1, "ZZZMYNVSM");
 
     case(START + Rune::UNLOCK_INTERVAL * 04 - 1, "AAAAAAAAA");
-    case(START + Rune::UNLOCK_INTERVAL * 04 + 0, "ZZYZXBRL");
-    case(START + Rune::UNLOCK_INTERVAL * 04 + 1, "ZZXZUDIW");
+    case(START + Rune::UNLOCK_INTERVAL * 04 + 0, "ZZZTMGXX");
+    case(START + Rune::UNLOCK_INTERVAL * 04 + 1, "ZZZMYNVT");
 
     case(START + Rune::UNLOCK_INTERVAL * 05 - 1, "AAAAAAAA");
-    case(START + Rune::UNLOCK_INTERVAL * 05 + 0, "ZZYZXBS");
-    case(START + Rune::UNLOCK_INTERVAL * 05 + 1, "ZZXZUDJ");
+    case(START + Rune::UNLOCK_INTERVAL * 05 + 0, "ZZZTMGY");
+    case(START + Rune::UNLOCK_INTERVAL * 05 + 1, "ZZZMYNW");
 
     case(START + Rune::UNLOCK_INTERVAL * 06 - 1, "AAAAAAA");
-    case(START + Rune::UNLOCK_INTERVAL * 06 + 0, "ZZYZXC");
-    case(START + Rune::UNLOCK_INTERVAL * 06 + 1, "ZZXZUE");
+    case(START + Rune::UNLOCK_INTERVAL * 06 + 0, "ZZZTMH");
+    case(START + Rune::UNLOCK_INTERVAL * 06 + 1, "ZZZMYO");
 
     case(START + Rune::UNLOCK_INTERVAL * 07 - 1, "AAAAAA");
-    case(START + Rune::UNLOCK_INTERVAL * 07 + 0, "ZZYZY");
-    case(START + Rune::UNLOCK_INTERVAL * 07 + 1, "ZZXZV");
+    case(START + Rune::UNLOCK_INTERVAL * 07 + 0, "ZZZTN");
+    case(START + Rune::UNLOCK_INTERVAL * 07 + 1, "ZZZMZ");
 
     case(START + Rune::UNLOCK_INTERVAL * 08 - 1, "AAAAA");
-    case(START + Rune::UNLOCK_INTERVAL * 08 + 0, "ZZZA");
-    case(START + Rune::UNLOCK_INTERVAL * 08 + 1, "ZZYA");
+    case(START + Rune::UNLOCK_INTERVAL * 08 + 0, "ZZZU");
+    case(START + Rune::UNLOCK_INTERVAL * 08 + 1, "ZZZN");
 
     case(START + Rune::UNLOCK_INTERVAL * 09 - 1, "AAAA");
-    case(START + Rune::UNLOCK_INTERVAL * 09 + 0, "ZZZ");
-    case(START + Rune::UNLOCK_INTERVAL * 09 + 1, "ZZY");
+    case(START + Rune::UNLOCK_INTERVAL * 09 + 0, "AAAA");
+    case(START + Rune::UNLOCK_INTERVAL * 09 + 1, "AAAA");
 
-    case(START + Rune::UNLOCK_INTERVAL * 10 - 2, "AAC");
+    case(START + Rune::UNLOCK_INTERVAL * 10 - 2, "AAB");
     case(START + Rune::UNLOCK_INTERVAL * 10 - 1, "AAA");
     case(START + Rune::UNLOCK_INTERVAL * 10 + 0, "AAA");
     case(START + Rune::UNLOCK_INTERVAL * 10 + 1, "AAA");
@@ -374,25 +373,25 @@ mod tests {
     case(Network::Testnet, 0, "AAAAAAAAAAAAA");
     case(
       Network::Testnet,
-      SUBSIDY_HALVING_INTERVAL * 12 - 1,
+      SUBSIDY_HALVING_INTERVAL * 3 - 1,
       "AAAAAAAAAAAAA",
     );
     case(
       Network::Testnet,
-      SUBSIDY_HALVING_INTERVAL * 12,
-      "ZZYZXBRKWXVA",
+      SUBSIDY_HALVING_INTERVAL * 3,
+      "ZZZTMGXWFSYU",
     );
     case(
       Network::Testnet,
-      SUBSIDY_HALVING_INTERVAL * 12 + 1,
-      "ZZXZUDIVTVQA",
+      SUBSIDY_HALVING_INTERVAL * 3 + 1,
+      "ZZZMYNVSLLXN",
     );
 
-    case(Network::Signet, 0, "ZZYZXBRKWXVA");
-    case(Network::Signet, 1, "ZZXZUDIVTVQA");
+    case(Network::Signet, 0, "ZZZTMGXWFSYU");
+    case(Network::Signet, 1, "ZZZMYNVSLLXN");
 
-    case(Network::Regtest, 0, "ZZYZXBRKWXVA");
-    case(Network::Regtest, 1, "ZZXZUDIVTVQA");
+    case(Network::Regtest, 0, "ZZZTMGXWFSYU");
+    case(Network::Regtest, 1, "ZZZMYNVSLLXN");
   }
 
   #[test]
@@ -504,7 +503,7 @@ mod tests {
       }
     }
 
-    const START: u32 = SUBSIDY_HALVING_INTERVAL * 4;
+    const START: u32 = 2_675_600;
 
     case("AAAAAAAAAAAAB", 0);
 
@@ -518,32 +517,32 @@ mod tests {
 
     case("ZZZZZZZZZ", START + Rune::UNLOCK_INTERVAL * 3);
 
-    case("ZZYZXBRKWXVA", START);
+    case("ZZZTMGXWFSYU", START);
 
-    case("ZZZ", 997_500);
+    case("ZZZ", 3_305_603);
 
-    case("AAA", 1_014_999);
+    case("AAA", 3_375_599);
 
-    case("NNNN", 988_400);
+    case("NNNN", 3_269_200);
 
-    case("Z", 1_033_173);
-    case("Y", 1_033_846);
-    case("P", 1_039_903);
-    case("O", 1_040_576);
-    case("N", 1_041_249);
-    case("M", 1_041_923);
-    case("L", 1_042_596);
-    case("K", 1_043_269);
-    case("J", 1_043_942);
-    case("I", 1_044_615);
-    case("H", 1_045_288);
-    case("G", 1_045_961);
-    case("F", 1_046_634);
-    case("E", 1_047_307);
-    case("D", 1_047_980);
-    case("C", 1_048_653);
-    case("B", 1_049_326);
-    case("A", 1_049_999);
+    case("Z", 3_448_292);
+    case("Y", 3_450_984);
+    case("P", 3_475_215);
+    case("O", 3_477_907);
+    case("N", 3_480_599);
+    case("M", 3_483_292);
+    case("L", 3_485_984);
+    case("K", 3_488_676);
+    case("J", 3_491_369);
+    case("I", 3_494_061);
+    case("H", 3_496_753);
+    case("G", 3_499_446);
+    case("F", 3_502_138);
+    case("E", 3_504_830);
+    case("D", 3_507_523);
+    case("C", 3_510_215);
+    case("B", 3_512_907);
+    case("A", 3_515_599);
 
     for i in 0..4 {
       for n in Rune::STEPS[i]..Rune::STEPS[i + 1] {

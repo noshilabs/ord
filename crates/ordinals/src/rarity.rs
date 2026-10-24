@@ -24,11 +24,11 @@ impl Rarity {
 
   pub fn supply(self) -> u64 {
     match self {
-      Self::Common => 2_099_999_990_760_000,
-      Self::Uncommon => 6_926_535,
-      Self::Rare => 3_432,
-      Self::Epic => 27,
-      Self::Legendary => 5,
+      Self::Common => 8_399_999_963_040_000,
+      Self::Uncommon => 27_706_228,
+      Self::Rare => 13_739,
+      Self::Epic => 22,
+      Self::Legendary => 10,
       Self::Mythic => 1,
     }
   }
@@ -153,9 +153,9 @@ mod tests {
       Rarity::Common
     );
 
-    assert_eq!(Sat(2067187500000000 - 1).rarity(), Rarity::Common);
-    assert_eq!(Sat(2067187500000000).rarity(), Rarity::Legendary);
-    assert_eq!(Sat(2067187500000000 + 1).rarity(), Rarity::Common);
+    assert_eq!(Sat(7350000000000000 - 1).rarity(), Rarity::Common);
+    assert_eq!(Sat(7350000000000000).rarity(), Rarity::Legendary);
+    assert_eq!(Sat(7350000000000000 + 1).rarity(), Rarity::Common);
   }
 
   #[test]

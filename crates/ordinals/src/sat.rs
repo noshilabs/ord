@@ -6,7 +6,7 @@ pub struct Sat(pub u64);
 
 impl Sat {
   pub const LAST: Self = Self(Self::SUPPLY - 1);
-  pub const SUPPLY: u64 = 2099999997690000;
+  pub const SUPPLY: u64 = 8399999990760000;
 
   pub fn n(self) -> u64 {
     self.0
@@ -42,7 +42,17 @@ impl Sat {
 
     let target = BlockHash::from_raw_hash(Hash::from_byte_array(block.target().to_le_bytes()));
 
-    let hash = block.block_hash();
+    // Litecoin's proof of work is the scrypt hash of the header, not the block hash.
+    let header = bitcoin::consensus::serialize(&block);
+    let mut hash = [0; 32];
+    scrypt::scrypt(
+      &header,
+      &header,
+      &scrypt::Params::new(10, 1, 1).ok()?,
+      &mut hash,
+    )
+    .ok()?;
+    let hash = BlockHash::from_byte_array(hash);
 
     leading_zeros(hash)?.checked_sub(leading_zeros(target)?)
   }
@@ -209,14 +219,14 @@ impl Sat {
     const HALVING_INCREMENT: u32 = SUBSIDY_HALVING_INTERVAL % DIFFCHANGE_INTERVAL;
 
     // For valid degrees the relationship between epoch_offset and period_offset
-    // will increment by 336 every halving.
+    // will increment by 1344, modulo 2016, every halving.
     let relationship = period_offset + SUBSIDY_HALVING_INTERVAL * CYCLE_EPOCHS - epoch_offset;
 
-    if !relationship.is_multiple_of(HALVING_INCREMENT) {
+    let Some(epochs_since_cycle_start) = (0..CYCLE_EPOCHS).find(|epochs| {
+      epochs * HALVING_INCREMENT % DIFFCHANGE_INTERVAL == relationship % DIFFCHANGE_INTERVAL
+    }) else {
       return Err(ErrorKind::EpochPeriodMismatch.error(degree));
-    }
-
-    let epochs_since_cycle_start = relationship % DIFFCHANGE_INTERVAL / HALVING_INCREMENT;
+    };
 
     let epoch = cycle_start_epoch + epochs_since_cycle_start;
 
@@ -431,25 +441,25 @@ mod tests {
       SUBSIDY_HALVING_INTERVAL * 2
     );
     assert_eq!(Sat(50 * COIN_VALUE).height(), 1);
-    assert_eq!(Sat(2099999997689999).height(), 6929999);
-    assert_eq!(Sat(2099999997689998).height(), 6929998);
+    assert_eq!(Sat(8399999990759999).height(), 27719999);
+    assert_eq!(Sat(8399999990759998).height(), 27719998);
   }
 
   #[test]
   fn name() {
-    assert_eq!(Sat(0).name(), "nvtdijuwxlp");
-    assert_eq!(Sat(1).name(), "nvtdijuwxlo");
-    assert_eq!(Sat(26).name(), "nvtdijuwxkp");
-    assert_eq!(Sat(27).name(), "nvtdijuwxko");
-    assert_eq!(Sat(2099999997689999).name(), "a");
-    assert_eq!(Sat(2099999997689999 - 1).name(), "b");
-    assert_eq!(Sat(2099999997689999 - 25).name(), "z");
-    assert_eq!(Sat(2099999997689999 - 26).name(), "aa");
+    assert_eq!(Sat(0).name(), "bgmbqkqiqsxl");
+    assert_eq!(Sat(1).name(), "bgmbqkqiqsxk");
+    assert_eq!(Sat(26).name(), "bgmbqkqiqswl");
+    assert_eq!(Sat(27).name(), "bgmbqkqiqswk");
+    assert_eq!(Sat(8399999990759999).name(), "a");
+    assert_eq!(Sat(8399999990759999 - 1).name(), "b");
+    assert_eq!(Sat(8399999990759999 - 25).name(), "z");
+    assert_eq!(Sat(8399999990759999 - 26).name(), "aa");
   }
 
   #[test]
   fn number() {
-    assert_eq!(Sat(2099999997689999).n(), 2099999997689999);
+    assert_eq!(Sat(8399999990759999).n(), 8399999990759999);
   }
 
   #[test]
@@ -484,26 +494,26 @@ mod tests {
       Sat(50 * COIN_VALUE * u64::from(SUBSIDY_HALVING_INTERVAL) - 1)
         .degree()
         .to_string(),
-      "0°209999′335″4999999999‴"
+      "0°839999′1343″4999999999‴"
     );
     assert_eq!(
       Sat(50 * COIN_VALUE * u64::from(SUBSIDY_HALVING_INTERVAL))
         .degree()
         .to_string(),
-      "0°0′336″0‴"
+      "0°0′1344″0‴"
     );
     assert_eq!(
       Sat(50 * COIN_VALUE * u64::from(SUBSIDY_HALVING_INTERVAL) + 1)
         .degree()
         .to_string(),
-      "0°0′336″1‴"
+      "0°0′1344″1‴"
     );
     assert_eq!(
-      Sat(2067187500000000 - 1).degree().to_string(),
-      "0°209999′2015″156249999‴"
+      Sat(7350000000000000 - 1).degree().to_string(),
+      "0°839999′2015″1249999999‴"
     );
-    assert_eq!(Sat(2067187500000000).degree().to_string(), "1°0′0″0‴");
-    assert_eq!(Sat(2067187500000000 + 1).degree().to_string(), "1°0′0″1‴");
+    assert_eq!(Sat(7350000000000000).degree().to_string(), "1°0′0″0‴");
+    assert_eq!(Sat(7350000000000000 + 1).degree().to_string(), "1°0′0″1‴");
   }
 
   #[test]
@@ -521,26 +531,44 @@ mod tests {
     //     "Sat at height {height} did not round-trip from degree {degree} successfully"
     //   );
     // }
-    assert_eq!(Sat(1054200000000000).degree().to_string(), "0°1680′0″0‴");
-    assert_eq!(parse("0°1680′0″0‴").unwrap(), 1054200000000000);
+    assert_eq!(Sat(4201680000000000).degree().to_string(), "0°672′0″0‴");
+    assert_eq!(parse("0°672′0″0‴").unwrap(), 4201680000000000);
     assert_eq!(
-      Sat(1914226250000000).degree().to_string(),
-      "0°122762′794″0‴"
+      Sat(4506905000000000).degree().to_string(),
+      "0°122762′1130″0‴"
     );
-    assert_eq!(parse("0°122762′794″0‴").unwrap(), 1914226250000000);
+    assert_eq!(parse("0°122762′1130″0‴").unwrap(), 4506905000000000);
+    assert_eq!(
+      Sat(6453452500000000).degree().to_string(),
+      "0°122762′458″0‴"
+    );
+    assert_eq!(parse("0°122762′458″0‴").unwrap(), 6453452500000000);
+  }
+
+  #[test]
+  fn degree_round_trip() {
+    // A sample of every block of the first two cycles, which covers each halving's period offset.
+    for height in (0..2 * CYCLE_EPOCHS * SUBSIDY_HALVING_INTERVAL).step_by(97) {
+      let sat = Height(height).starting_sat();
+      assert_eq!(
+        parse(&sat.degree().to_string()).unwrap(),
+        sat,
+        "height {height}"
+      );
+    }
   }
 
   #[test]
   fn period() {
     assert_eq!(Sat(0).period(), 0);
     assert_eq!(Sat(10080000000000).period(), 1);
-    assert_eq!(Sat(2099999997689999).period(), 3437);
+    assert_eq!(Sat(8399999990759999).period(), 13749);
     assert_eq!(Sat(10075000000000).period(), 0);
     assert_eq!(Sat(10080000000000 - 1).period(), 0);
     assert_eq!(Sat(10080000000000).period(), 1);
     assert_eq!(Sat(10080000000000 + 1).period(), 1);
     assert_eq!(Sat(10085000000000).period(), 1);
-    assert_eq!(Sat(2099999997689999).period(), 3437);
+    assert_eq!(Sat(8399999990759999).period(), 13749);
   }
 
   #[test]
@@ -551,7 +579,7 @@ mod tests {
       Sat(50 * COIN_VALUE * u64::from(SUBSIDY_HALVING_INTERVAL)).epoch(),
       1
     );
-    assert_eq!(Sat(2099999997689999).epoch(), 32);
+    assert_eq!(Sat(8399999990759999).epoch(), 32);
   }
 
   #[test]
@@ -637,9 +665,9 @@ mod tests {
     assert_eq!(parse("0.0").unwrap(), 0);
     assert_eq!(parse("0.1").unwrap(), 1);
     assert_eq!(parse("1.0").unwrap(), 50 * COIN_VALUE);
-    assert_eq!(parse("6929999.0").unwrap(), 2099999997689999);
+    assert_eq!(parse("27719999.0").unwrap(), 8399999990759999);
     assert!(parse("0.5000000000").is_err());
-    assert!(parse("6930000.0").is_err());
+    assert!(parse("27720000.0").is_err());
   }
 
   #[test]
@@ -652,39 +680,39 @@ mod tests {
     assert_eq!(parse("0°2017′1″0‴").unwrap(), 10085000000000);
     assert_eq!(parse("0°2016′0″1‴").unwrap(), 10080000000001);
     assert_eq!(parse("0°2017′1″1‴").unwrap(), 10085000000001);
-    assert_eq!(parse("0°209999′335″0‴").unwrap(), 1049995000000000);
-    assert_eq!(parse("0°0′336″0‴").unwrap(), 1050000000000000);
-    assert_eq!(parse("0°0′672″0‴").unwrap(), 1575000000000000);
-    assert_eq!(parse("0°209999′1007″0‴").unwrap(), 1837498750000000);
-    assert_eq!(parse("0°0′1008″0‴").unwrap(), 1837500000000000);
-    assert_eq!(parse("1°0′0″0‴").unwrap(), 2067187500000000);
-    assert_eq!(parse("2°0′0″0‴").unwrap(), 2099487304530000);
-    assert_eq!(parse("3°0′0″0‴").unwrap(), 2099991988080000);
-    assert_eq!(parse("4°0′0″0‴").unwrap(), 2099999873370000);
-    assert_eq!(parse("5°0′0″0‴").unwrap(), 2099999996220000);
-    assert_eq!(parse("5°0′336″0‴").unwrap(), 2099999997060000);
-    assert_eq!(parse("5°0′672″0‴").unwrap(), 2099999997480000);
-    assert_eq!(parse("5°1′673″0‴").unwrap(), 2099999997480001);
-    assert_eq!(parse("5°209999′1007″0‴").unwrap(), 2099999997689999);
+    assert_eq!(parse("0°839999′1343″0‴").unwrap(), 4199995000000000);
+    assert_eq!(parse("0°0′1344″0‴").unwrap(), 4200000000000000);
+    assert_eq!(parse("0°0′672″0‴").unwrap(), 6300000000000000);
+    assert_eq!(parse("0°839999′2015″0‴").unwrap(), 7349998750000000);
+    assert_eq!(parse("1°0′0″0‴").unwrap(), 7350000000000000);
+    assert_eq!(parse("2°0′0″0‴").unwrap(), 8268750000000000);
+    assert_eq!(parse("3°0′0″0‴").unwrap(), 8383593750000000);
+    assert_eq!(parse("4°0′0″0‴").unwrap(), 8397949218120000);
+    assert_eq!(parse("5°0′0″0‴").unwrap(), 8399743650480000);
+    assert_eq!(parse("10°0′0″0‴").unwrap(), 8399999984880000);
+    assert_eq!(parse("10°0′1344″0‴").unwrap(), 8399999988240000);
+    assert_eq!(parse("10°0′672″0‴").unwrap(), 8399999989920000);
+    assert_eq!(parse("10°1′673″0‴").unwrap(), 8399999989920001);
+    assert_eq!(parse("10°839999′2015″0‴").unwrap(), 8399999990759999);
   }
 
   #[test]
   fn from_str_number() {
     assert_eq!(parse("0").unwrap(), 0);
-    assert_eq!(parse("2099999997689999").unwrap(), 2099999997689999);
-    assert!(parse("2099999997690000").is_err());
+    assert_eq!(parse("8399999990759999").unwrap(), 8399999990759999);
+    assert!(parse("8399999990760000").is_err());
   }
 
   #[test]
   fn from_str_degree_invalid_cycle_number() {
-    assert!(parse("5°0′0″0‴").is_ok());
-    assert!(parse("6°0′0″0‴").is_err());
+    assert!(parse("10°0′0″0‴").is_ok());
+    assert!(parse("11°0′0″0‴").is_err());
   }
 
   #[test]
   fn from_str_degree_invalid_epoch_offset() {
-    assert!(parse("0°209999′335″0‴").is_ok());
-    assert!(parse("0°210000′336″0‴").is_err());
+    assert!(parse("0°839999′1343″0‴").is_ok());
+    assert!(parse("0°840000′1344″0‴").is_err());
   }
 
   #[test]
@@ -697,8 +725,8 @@ mod tests {
   fn from_str_degree_invalid_block_offset() {
     assert!(parse("0°0′0″4999999999‴").is_ok());
     assert!(parse("0°0′0″5000000000‴").is_err());
-    assert!(parse("0°209999′335″4999999999‴").is_ok());
-    assert!(parse("0°0′336″4999999999‴").is_err());
+    assert!(parse("0°839999′1343″4999999999‴").is_ok());
+    assert!(parse("0°0′1344″4999999999‴").is_err());
   }
 
   #[test]
@@ -706,22 +734,23 @@ mod tests {
     assert!(parse("0°2015′2015″0‴").is_ok());
     assert!(parse("0°2016′0″0‴").is_ok());
     assert!(parse("0°2016′1″0‴").is_err());
-    assert!(parse("0°0′336″0‴").is_ok());
+    assert!(parse("0°0′1344″0‴").is_ok());
+    assert!(parse("0°0′336″0‴").is_err());
   }
 
   #[test]
   fn from_str_degree_post_distribution() {
-    assert!(parse("5°209999′1007″0‴").is_ok());
-    assert!(parse("5°0′1008″0‴").is_err());
+    assert!(parse("10°839999′2015″0‴").is_ok());
+    assert!(parse("11°0′0″0‴").is_err());
   }
 
   #[test]
   fn from_str_name() {
-    assert_eq!(parse("nvtdijuwxlp").unwrap(), 0);
-    assert_eq!(parse("a").unwrap(), 2099999997689999);
+    assert_eq!(parse("bgmbqkqiqsxl").unwrap(), 0);
+    assert_eq!(parse("a").unwrap(), 8399999990759999);
     assert!(parse("(").is_err());
     assert!(parse("").is_err());
-    assert!(parse("nvtdijuwxlq").is_err());
+    assert!(parse("bgmbqkqiqsxm").is_err());
     assert!(parse("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa").is_err());
   }
 
@@ -742,9 +771,9 @@ mod tests {
     );
 
     assert_eq!(Sat(0).cycle(), 0);
-    assert_eq!(Sat(2067187500000000 - 1).cycle(), 0);
-    assert_eq!(Sat(2067187500000000).cycle(), 1);
-    assert_eq!(Sat(2067187500000000 + 1).cycle(), 1);
+    assert_eq!(Sat(7350000000000000 - 1).cycle(), 0);
+    assert_eq!(Sat(7350000000000000).cycle(), 1);
+    assert_eq!(Sat(7350000000000000 + 1).cycle(), 1);
   }
 
   #[test]
@@ -758,7 +787,7 @@ mod tests {
   #[test]
   fn percentile() {
     assert_eq!(Sat(0).percentile(), "0%");
-    assert_eq!(Sat(Sat::LAST.n() / 2).percentile(), "49.99999999999998%");
+    assert_eq!(Sat(Sat::LAST.n() / 2).percentile(), "49.99999999999999%");
     assert_eq!(Sat::LAST.percentile(), "100%");
   }
 
@@ -770,11 +799,15 @@ mod tests {
 
   #[test]
   fn percentile_round_trip() {
+    // Litecoin's supply is close to 2^53, so a percentile, an f64, can be off by one litoshi.
     #[track_caller]
     fn case(n: u64) {
       let expected = Sat(n);
       let actual = expected.percentile().parse::<Sat>().unwrap();
-      assert_eq!(expected, actual);
+      assert!(
+        expected.n().abs_diff(actual.n()) <= 1,
+        "{expected} {actual}"
+      );
     }
 
     for n in 0..1024 {
@@ -797,9 +830,9 @@ mod tests {
     case(50 * COIN_VALUE - 1);
     case(50 * COIN_VALUE);
     case(50 * COIN_VALUE + 1);
-    case(2067187500000000 - 1);
-    case(2067187500000000);
-    case(2067187500000000 + 1);
+    case(7350000000000000 - 1);
+    case(7350000000000000);
+    case(7350000000000000 + 1);
   }
 
   #[test]
@@ -863,7 +896,7 @@ mod tests {
   #[test]
   fn luck() {
     let genesis = bitcoin::constants::genesis_block(Network::Bitcoin).header;
-    assert_eq!(Sat(0).luck(genesis), Some(11));
+    assert_eq!(Sat(0).luck(genesis), Some(1));
     assert_eq!(Sat(1).luck(genesis), None);
   }
 
@@ -877,7 +910,7 @@ mod tests {
     case("0°0′0″1‴", Rarity::Common);
     case("0°1′1″0‴", Rarity::Uncommon);
     case("0°2016′0″0‴", Rarity::Rare);
-    case("0°0′336″0‴", Rarity::Epic);
+    case("0°0′1344″0‴", Rarity::Epic);
     case("1°0′0″0‴", Rarity::Legendary);
     case("0°0′0″0‴", Rarity::Mythic);
   }

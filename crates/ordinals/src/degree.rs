@@ -62,12 +62,11 @@ mod tests {
       5_000_000_000 * u64::from(SUBSIDY_HALVING_INTERVAL),
       0,
       0,
-      336,
+      1344,
       0,
     );
     case(
-      (5_000_000_000 + 2_500_000_000 + 1_250_000_000 + 625_000_000 + 312_500_000 + 156_250_000)
-        * u64::from(SUBSIDY_HALVING_INTERVAL),
+      (5_000_000_000 + 2_500_000_000 + 1_250_000_000) * u64::from(SUBSIDY_HALVING_INTERVAL),
       1,
       0,
       0,

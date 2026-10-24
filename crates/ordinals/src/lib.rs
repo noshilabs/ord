@@ -32,7 +32,7 @@ pub use {
 };
 
 pub const COIN_VALUE: u64 = 100_000_000;
-pub const CYCLE_EPOCHS: u32 = 6;
+pub const CYCLE_EPOCHS: u32 = 3;
 
 fn default<T: Default>() -> T {
   Default::default()
