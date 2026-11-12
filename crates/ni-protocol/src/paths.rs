@@ -46,11 +46,48 @@ const TYPES: &[(&str, &str)] = &[
   ("woff2", "font/woff2"),
   ("ttf", "font/ttf"),
   ("wasm", "application/wasm"),
+  ("md", "text/markdown;charset=utf-8"),
+  ("csv", "text/csv;charset=utf-8"),
+  ("xml", "application/xml"),
+  ("yaml", "application/yaml"),
+  ("yml", "application/yaml"),
+  ("toml", "application/toml"),
+  ("py", "text/x-python"),
+  ("bmp", "image/bmp"),
+  ("flac", "audio/flac"),
+  ("mp4", "video/mp4"),
+  ("webm", "video/webm"),
+  ("woff", "font/woff"),
+  ("otf", "font/otf"),
+  ("glb", "model/gltf-binary"),
+  ("gltf", "model/gltf+json"),
+  ("pdf", "application/pdf"),
+  ("epub", "application/epub+zip"),
+  ("zip", "application/zip"),
+  ("gz", "application/gzip"),
+  ("tar", "application/x-tar"),
+  ("7z", "application/x-7z-compressed"),
+  ("exe", "application/vnd.microsoft.portable-executable"),
+  ("apk", "application/vnd.android.package-archive"),
+  ("jar", "application/java-archive"),
+  ("nes", "application/x-nes-rom"),
+  ("sfc", "application/vnd.nintendo.snes.rom"),
+  ("smc", "application/vnd.nintendo.snes.rom"),
+  ("gb", "application/x-gameboy-rom"),
+  ("gbc", "application/x-gameboy-color-rom"),
+  ("gba", "application/x-gba-rom"),
+  ("n64", "application/x-n64-rom"),
+  ("z64", "application/x-n64-rom"),
+  ("nds", "application/vnd.nintendo.nitro.rom"),
+  ("gen", "application/x-genesis-rom"),
+  ("sms", "application/x-sms-rom"),
+  ("gg", "application/x-gamegear-rom"),
 ];
 
 /// The content type to inscribe a file with, by extension (case-insensitive); `application/octet-stream` for
 /// anything else. The text types match ord's own table, so files inscribed by us and by `ord wallet inscribe` look
-/// the same.
+/// the same. Every other type is the one IANA has registered for the format, or where it has none, the one
+/// freedesktop's shared-mime-info gives it (a console's ROM, `application/x-nes-rom`).
 pub fn content_type_for(path: &str) -> &'static str {
   let name = path.rsplit('/').next().unwrap_or_default();
   let ext = match name.rfind('.') {

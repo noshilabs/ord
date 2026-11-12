@@ -619,6 +619,26 @@ fn api(
         Some(Ok(feed)) => json(StatusCode::OK, feed),
       }
     }
+    Some("files") if arg == Some("types") => match index.ni_file_types()? {
+      Some(types) => json(StatusCode::OK, types),
+      None => api_error(StatusCode::NOT_FOUND, NI_OFF),
+    },
+    Some("files") if raw_arg.is_none() => {
+      let Some(types) = ni::FileTypes::parse(param(&params, "type")) else {
+        return Ok(api_error(
+          StatusCode::BAD_REQUEST,
+          "type is a kind (image, code, program) or a media type (image/gif)",
+        ));
+      };
+      let Some(limit) = limit(&params, LIMIT, MAX_LIMIT) else {
+        return Ok(api_error(StatusCode::BAD_REQUEST, "limit is 1 to 1000"));
+      };
+      match index.ni_files(&types, param(&params, "before"), limit)? {
+        None => api_error(StatusCode::NOT_FOUND, NI_OFF),
+        Some(Err(ni::BadCursor)) => api_error(StatusCode::BAD_REQUEST, "before is a file's id"),
+        Some(Ok(files)) => json(StatusCode::OK, files),
+      }
+    }
     Some("rings") if raw_arg.is_none() => {
       let Some(limit) = limit(&params, LIMIT, MAX_LIMIT) else {
         return Ok(api_error(StatusCode::BAD_REQUEST, "limit is 1 to 1000"));

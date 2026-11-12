@@ -451,8 +451,40 @@
    "application/octet-stream"
   ],
   [
-   "x.exe",
+   "x.unknown",
    "application/octet-stream"
+  ],
+  [
+   "paper.PDF",
+   "application/pdf"
+  ],
+  [
+   "pack.zip",
+   "application/zip"
+  ],
+  [
+   "readme.md",
+   "text/markdown;charset=utf-8"
+  ],
+  [
+   "setup.exe",
+   "application/vnd.microsoft.portable-executable"
+  ],
+  [
+   "game.nes",
+   "application/x-nes-rom"
+  ],
+  [
+   "game.sfc",
+   "application/vnd.nintendo.snes.rom"
+  ],
+  [
+   "clip.mp4",
+   "video/mp4"
+  ],
+  [
+   "model.glb",
+   "model/gltf-binary"
   ],
   [
    "dir.html/file",

@@ -18,6 +18,7 @@
 //                            rules let through (its guestbook's pages), how many, and the rules
 //   NI_RING_STATES           a ring's newest title and members
 //   NI_RING_SITES            the sites whose HEAD lists a ring, and since which version
+//   NI_FILES, NI_FILE_TYPES… every inscription with a body of its own by its type, and each type there is (files.rs)
 //
 // Everything else is read when asked, from ord's children and the inscriptions' content; parsed ops are cached by
 // inscription id. browse.rs answers the browser: guestbooks, the feed, webrings, random sites, search and missing
@@ -29,10 +30,12 @@
 use super::*;
 
 mod browse;
+mod files;
 pub mod op;
 
 pub use {
   browse::*,
+  files::*,
   op::{Op, Pin},
 };
 
@@ -110,7 +113,8 @@ const NEXT: &str = "next";
 const VERSION: &str = "version";
 /// 1: names are plain text, and a name's first inscription wins (PROTOCOL.md, Names)
 /// 2: what a root's metadata says of its site is kept (NI_ABOUT)
-const TABLES_VERSION: u64 = 2;
+/// 3: every file is kept by its type (NI_FILES)
+const TABLES_VERSION: u64 = 3;
 /// The op cache's budget, in Op::weight plus CACHED_OP_OVERHEAD per entry. Most ops are tiny, but a commit can
 /// hold 1,000 paths, and anyone can inscribe as many as they like.
 const MAX_CACHED_OP_BYTES: usize = 256 << 20;
@@ -363,7 +367,7 @@ impl Ni {
       Some((version, next)) => {
         ensure!(
           version == Some(TABLES_VERSION),
-          "this index's NI tables are from another version of NI (names were JSON then): build a new index"
+          "this index's NI tables are from another version of NI: build a new index"
         );
         ensure!(
           next == count,
@@ -399,7 +403,15 @@ impl Ni {
       settings.insert(NEXT, u64::from(height + 1))?;
     }
 
-    let found = self.ops_in(wtx, &block.txdata, id_to_sequence_number)?;
+    // a block's envelopes, read once for the ops and for the files
+    let envelopes = block
+      .txdata
+      .iter()
+      .map(|(tx, txid)| (*txid, ParsedEnvelope::from_transaction(tx)))
+      .filter(|(_, envelopes)| !envelopes.is_empty())
+      .collect::<Vec<(Txid, Vec<ParsedEnvelope>)>>();
+    files::index_block(wtx, &envelopes, id_to_sequence_number)?;
+    let found = self.ops_in(wtx, &envelopes, id_to_sequence_number)?;
     {
       // the first valid inscription of a name wins: the lowest sequence number, which a later block never has
       let mut names = wtx.open_table(NI_NAME_TO_REGISTRATION)?;
@@ -433,13 +445,13 @@ impl Ni {
   fn ops_in(
     &self,
     wtx: &WriteTransaction,
-    txdata: &[(Transaction, Txid)],
+    envelopes: &[(Txid, Vec<ParsedEnvelope>)],
     id_to_sequence_number: &Table<'_, InscriptionIdValue, u32>,
   ) -> Result<Vec<Found>> {
     let mut found = Vec::new();
     let mut entries = None;
-    for (tx, txid) in txdata {
-      for (i, envelope) in ParsedEnvelope::from_transaction(tx).into_iter().enumerate() {
+    for (txid, envelopes) in envelopes {
+      for (i, envelope) in envelopes.iter().enumerate() {
         let Some(op) = op::inscription_op(&envelope.payload) else {
           continue;
         };

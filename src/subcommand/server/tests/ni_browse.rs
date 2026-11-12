@@ -195,6 +195,37 @@ fn the_api_for_the_browser() {
     StatusCode::BAD_REQUEST
   );
 
+  // the root is the one page among the files; everything else here is plain text names and JSON ops, kept apart
+  let pages = fixture.json("/ni/api/files?type=text/html");
+  assert_eq!(pages["files"][0]["type"], "text/html");
+  assert_eq!(pages["files"][0]["kind"], "code");
+  assert!(
+    pages["files"]
+      .as_array()
+      .unwrap()
+      .iter()
+      .any(|file| file["id"] == fixture.site.to_string())
+  );
+  assert_eq!(fixture.json("/ni/api/files?limit=1")["more"], true);
+  assert!(
+    fixture.json("/ni/api/files/types")["kinds"]
+      .as_array()
+      .unwrap()
+      .iter()
+      .any(|shelf| shelf["kind"] == "op" && shelf["types"][0]["type"] == "op")
+  );
+  for path in [
+    "/ni/api/files?type=nope",
+    "/ni/api/files?before=nope",
+    "/ni/api/files?limit=0",
+  ] {
+    assert_eq!(
+      fixture.get(path, &[]).status(),
+      StatusCode::BAD_REQUEST,
+      "{path}"
+    );
+  }
+
   let rings = fixture.json("/ni/api/rings");
   assert_eq!(rings["rings"][0]["id"], fixture.ring.to_string());
   assert_eq!(rings["rings"][0]["members"], 1);

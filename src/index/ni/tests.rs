@@ -1248,3 +1248,190 @@ fn dublin_core_is_text_under_its_keys() {
   assert_eq!(about(serde_json::json!(["title"])), About::default());
   assert_eq!(dublin_core(None), About::default());
 }
+
+/// The ids of a page of files.
+fn files(
+  context: &Context,
+  types: Option<&str>,
+  before: Option<&str>,
+  limit: usize,
+) -> (Vec<InscriptionId>, bool) {
+  let page = context
+    .index
+    .ni_files(&FileTypes::parse(types).unwrap(), before, limit)
+    .unwrap()
+    .unwrap()
+    .unwrap();
+  (page.files.iter().map(|file| file.id).collect(), page.more)
+}
+
+#[test]
+fn files_are_listed_by_their_type_newest_first() {
+  let context = Context::builder().arg("--index-ni").build();
+  context.mine_blocks(1);
+  let file =
+    |content_type: &str, body: &str| reveal(&context, &[], inscription(content_type, body)).0;
+  let png = file("image/png", "png");
+  let gif = file("image/gif", "gif!");
+  let script = file("application/javascript", "let a");
+  let page = file("text/html;charset=utf-8", "<p>");
+  let zip = file("application/zip", "zip");
+  let bmp = file("image/bmp", "bmp");
+  // not files: an inscription that points at another's body, and one with nothing in it
+  reveal(
+    &context,
+    &[],
+    Inscription {
+      content_type: Some("image/png".into()),
+      delegate: Some(png.value()),
+      ..default()
+    },
+  );
+  file("image/png", "");
+  let later = file("IMAGE/PNG", "png two");
+
+  assert_eq!(
+    files(&context, Some("image"), None, 10),
+    (vec![later, bmp, gif, png], false)
+  );
+  assert_eq!(
+    files(&context, Some("image/png"), None, 10),
+    (vec![later, png], false)
+  );
+  assert_eq!(
+    files(&context, Some("code"), None, 10),
+    (vec![page, script], false)
+  );
+  // a type nobody named is kept as itself, under the kind it says
+  assert_eq!(
+    files(&context, Some("image/bmp"), None, 10),
+    (vec![bmp], false)
+  );
+  assert_eq!(
+    files(&context, Some("archive"), None, 10),
+    (vec![zip], false)
+  );
+  for none in ["font", "other", "application/x-nes-rom"] {
+    assert_eq!(files(&context, Some(none), None, 10), (vec![], false));
+  }
+
+  // every file, a page at a time
+  assert_eq!(files(&context, None, None, 2), (vec![later, bmp], true));
+  assert_eq!(
+    files(&context, None, Some(&bmp.to_string()), 1),
+    (vec![zip], true)
+  );
+  assert_eq!(
+    files(&context, None, Some(&zip.to_string()), 2),
+    (vec![page, script], true)
+  );
+  assert_eq!(
+    files(&context, None, Some(&script.to_string()), 2),
+    (vec![gif, png], false)
+  );
+  for before in ["nope", &inscription_id(9).to_string()] {
+    assert!(
+      context
+        .index
+        .ni_files(&FileTypes::parse(None).unwrap(), Some(before), 2)
+        .unwrap()
+        .unwrap()
+        .is_err(),
+      "{before}"
+    );
+  }
+
+  // what a file says of itself
+  let newest = context
+    .index
+    .ni_files(&FileTypes::parse(Some("image")).unwrap(), None, 1)
+    .unwrap()
+    .unwrap()
+    .unwrap()
+    .files
+    .remove(0);
+  assert_eq!(
+    (newest.media.as_str(), newest.kind, newest.bytes),
+    ("image/png", FileKind::Image, 7)
+  );
+
+  assert_eq!(
+    context
+      .index
+      .ni_file_types()
+      .unwrap()
+      .unwrap()
+      .kinds
+      .iter()
+      .map(|shelf| {
+        let types = shelf.types.iter().map(|of| (of.media.as_str(), of.count));
+        (shelf.kind, shelf.count, types.collect())
+      })
+      .collect::<Vec<(FileKind, u64, Vec<(&str, u64)>)>>(),
+    [
+      (
+        FileKind::Image,
+        4,
+        vec![("image/png", 2), ("image/bmp", 1), ("image/gif", 1)]
+      ),
+      (
+        FileKind::Code,
+        2,
+        vec![("text/html", 1), ("text/javascript", 1)]
+      ),
+      (FileKind::Archive, 1, vec![("application/zip", 1)]),
+    ]
+  );
+}
+
+#[test]
+fn a_protocols_messages_are_kept_off_the_shelves() {
+  let context = Context::builder().arg("--index-ni").build();
+  context.mine_blocks(1);
+  let file =
+    |content_type: &str, body: &str| reveal(&context, &[], inscription(content_type, body)).0;
+  let mint = file(
+    "text/plain;charset=utf-8",
+    r#"{"p":"ltc-20","op":"mint","tick":"lite","amt":"1000"}"#,
+  );
+  let name = file("text/plain", " 1.bitmap\n");
+  let own = file("application/json", r#"{"p":"ni","op":"nothing ni knows"}"#);
+  // files all the same: a text that is no name, JSON without the mark or with one that is no text, a script
+  let note = file("text/plain", "gm");
+  let data = file("application/json", r#"{"a":1}"#);
+  let odd = file("application/json", r#"{"p":1}"#);
+  let script = file("text/javascript", r#"{"p":"ltc-20"}"#);
+
+  assert_eq!(
+    files(&context, Some("op"), None, 10),
+    (vec![own, name, mint], false)
+  );
+  assert_eq!(files(&context, Some("text"), None, 10), (vec![note], false));
+  assert_eq!(
+    files(&context, Some("data"), None, 10),
+    (vec![odd, data], false)
+  );
+  assert_eq!(
+    files(&context, Some("code"), None, 10),
+    (vec![script], false)
+  );
+}
+
+#[test]
+fn a_reorg_takes_its_files_along() {
+  let mut context = Context::builder().arg("--index-ni").build();
+  context.index.set_durability(redb::Durability::Immediate);
+  context.mine_blocks(2);
+  let kept = reveal(&context, &[], inscription("image/gif", "kept")).0;
+  reveal(&context, &[], inscription("image/gif", "gone"));
+  context.core.invalidate_tip();
+  context.mine_blocks(2);
+  assert_eq!(
+    files(&context, Some("image/gif"), None, 10),
+    (vec![kept], false)
+  );
+  assert_eq!(
+    context.index.ni_file_types().unwrap().unwrap().kinds[0].count,
+    1
+  );
+}
