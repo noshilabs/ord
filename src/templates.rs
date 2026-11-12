@@ -16,6 +16,7 @@ pub(crate) use {
   inscriptions::InscriptionsHtml,
   inscriptions_block::InscriptionsBlockHtml,
   metadata::MetadataHtml,
+  ni::{NameHtml, NiAddressHtml, NiHomeHtml},
   output::OutputHtml,
   parents::ParentsHtml,
   preview::{
@@ -29,8 +30,8 @@ pub(crate) use {
 };
 
 pub use {
-  blocks::BlocksHtml, inscription::InscriptionHtml, item::ItemHtml, rune::RuneHtml,
-  runes::RunesHtml, status::StatusHtml, transaction::TransactionHtml,
+  blocks::BlocksHtml, inscription::InscriptionHtml, item::ItemHtml, ni::NiRolesHtml,
+  rune::RuneHtml, runes::RunesHtml, status::StatusHtml, transaction::TransactionHtml,
 };
 
 pub mod address;
@@ -50,6 +51,7 @@ pub mod inscriptions;
 mod inscriptions_block;
 mod item;
 mod metadata;
+mod ni;
 pub mod output;
 mod parents;
 mod preview;

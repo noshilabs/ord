@@ -1,0 +1,57 @@
+<h1>{{ self.name }}</h1>
+%% if let Some(info) = &self.info {
+<dl>
+  <dt>status</dt>
+  <dd>{{ self.status() }}</dd>
+  <dt>registration</dt>
+  <dd><a href=/inscription/{{ info.registration.brief.id }}>inscription {{ info.registration.brief.number }}</a>,
+    block {{ info.registration.brief.height }}</dd>
+%%   if let Some(owner) = &info.registration.owner {
+  <dt>owner</dt>
+  <dd><a class=collapse href=/address/{{ owner }}>{{ owner }}</a></dd>
+%%   }
+  <dt>points to</dt>
+%%   if let Some(set) = &info.set {
+  <dd><a class=collapse href=/inscription/{{ set.site }}>{{ set.site }}</a></dd>
+%%     if self.versions > 0 {
+  <dd>a site with {{ self.versions }} version{{ if self.versions == 1 { "" } else { "s" } }}</dd>
+%%     }
+  <dd><a class=visit href=/ni/{{ self.name }}/>Visit {{ self.name }}</a></dd>
+%%     if !set.records.is_empty() {
+  <dt>records</dt>
+  <dd>
+    <dl>
+%%       for (key, value) in &set.records {
+      <dt>{{ key }}</dt>
+      <dd class=collapse>{{ value }}</dd>
+%%       }
+    </dl>
+  </dd>
+%%     }
+%%   } else {
+  <dd>nothing yet: <code>ni name set {{ self.name }} --site &lt;dir or root&gt;</code></dd>
+%%   }
+%%   if !self.history.is_empty() {
+  <dt>history</dt>
+  <dd>
+    <ol reversed>
+%%     for set in &self.history {
+      <li>block {{ set.brief.height }}: points to <a class=collapse href=/inscription/{{ set.site }}>{{ set.site }}</a>
+        (<a href=/inscription/{{ set.brief.id }}>inscription {{ set.brief.number }}</a>)</li>
+%%     }
+    </ol>
+  </dd>
+%%   }
+</dl>
+%% } else {
+<dl>
+  <dt>status</dt>
+  <dd>available</dd>
+</dl>
+<div class=ni>
+  <p>Nobody has registered {{ self.name }} yet. Claim it with the <code>ni</code> command:</p>
+  <pre>ni name register {{ self.name }}
+ni name set {{ self.name }} --site mysite</pre>
+  <p>Registering takes a block. The name is final 6 blocks after its commit.</p>
+</div>
+%% }

@@ -26,8 +26,9 @@ ord --bitcoin-rpc-url http://127.0.0.1:9332 --cookie-file ~/.litecoin/.cookie --
 ## Building
 
 The Litecoin chain parameters live in rust-litecoin, a fork of rust-bitcoin 0.32.102 (branch `litecoin`).
-`[patch.crates-io]` in `Cargo.toml` swaps it in under every dependency. For now it expects a checkout next to this
-one, at `../rust-litecoin`.
+`[patch.crates-io]` in `Cargo.toml` swaps it in under every dependency, from `vendor/rust-litecoin`: the crates'
+sources, copied from that branch (its own LITECOIN.md is beside them), so a clone of this repository builds alone.
+It becomes a git dependency once the branch is published.
 
 ## What changes
 
@@ -47,6 +48,11 @@ one, at `../rust-litecoin`.
 - **Expected block times** use the chain's block spacing.
 
 Tests have Litecoin values: genesis, addresses, sat numbers and names, rune unlock schedule.
+
+## The New Internet
+
+With `--index-ni`, ord also indexes The New Internet's names, sites and webrings and serves them. Without the flag
+nothing of it runs. The flag, every upstream file it touches and its own files are in [NI.md](NI.md).
 
 ## Not supported
 

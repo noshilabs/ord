@@ -18,6 +18,7 @@ maintainer = "The Ord Maintainers"
 
 [workspace]
 members = [".", "crates/*"]
+exclude = ["vendor"]
 
 [workspace.package]
 authors = ["The Ord Maintainers"]
@@ -74,6 +75,7 @@ mime_guess = "2.0.4"
 minicbor = { version = "2.1.1", features = ["alloc", "derive", "half"] }
 miniscript = "13.0.0"
 mp4 = "0.14.0"
+ni-protocol = { path = "crates/ni-protocol" }
 ordinals = { version = "0.0.17", path = "crates/ordinals" }
 redb = "3.1.0"
 ref-cast = "1.0.23"
@@ -121,10 +123,11 @@ doctest = false
 name = "integration"
 path = "tests/lib.rs"
 
-# Litecoin: rust-bitcoin with Litecoin's chain parameters, swapped in under every dependency.
+# Litecoin: rust-bitcoin with Litecoin's chain parameters (vendor/rust-litecoin: the crates' sources from our
+# rust-litecoin branch), swapped in under every dependency.
 [patch.crates-io]
-base58ck = { path = "../rust-litecoin/base58" }
-bitcoin = { path = "../rust-litecoin/bitcoin" }
-bitcoin-io = { path = "../rust-litecoin/io" }
-bitcoin-units = { path = "../rust-litecoin/units" }
-bitcoin_hashes = { path = "../rust-litecoin/hashes" }
+base58ck = { path = "vendor/rust-litecoin/base58" }
+bitcoin = { path = "vendor/rust-litecoin/bitcoin" }
+bitcoin-io = { path = "vendor/rust-litecoin/io" }
+bitcoin-units = { path = "vendor/rust-litecoin/units" }
+bitcoin_hashes = { path = "vendor/rust-litecoin/hashes" }

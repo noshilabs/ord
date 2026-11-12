@@ -2,6 +2,9 @@
 %% if let Some(title) = &self.properties.attributes.title {
 <p class=subtitle>{{ title }}</p>
 %% }
+%% if !self.ni.roles.is_empty() {
+$$ Trusted(&self.ni)
+%% }
 <div class=inscription>
 %% if let Some(previous) = self.previous {
 <a class=prev href=/inscription/{{previous}}>❮</a>

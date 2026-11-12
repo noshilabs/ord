@@ -1,0 +1,147 @@
+/* The New Internet's look, served after ord's index.css at /static/index.css when NI is indexed (--index-ni): the
+   blue desk and beveled windows of infra/status, then names, sites and rings. */
+
+:root {
+  --dark-bg: #eaf1ff;
+  --dark-fg: #0b1b3a;
+  --light-bg: #c8d7f4;
+  --light-fg: #001a66;
+  --link: #1a56d6;
+  --search-bg: #ffffff;
+  --search-border: #7d93bd;
+  --search-fg: #0b1b3a;
+  --desk: #0a2a6b;
+  --desk-hi: #1748a8;
+  --edge-hi: #ffffff;
+  --edge-lo: #7d93bd;
+  --muted: #4c6390;
+  --on-desk: #c4d8ff;
+  --title-a: #001a66;
+  --title-b: #2f6fe0;
+}
+
+html {
+  background: radial-gradient(120% 80% at 15% 0%, var(--desk-hi), var(--desk) 65%) fixed var(--desk);
+  min-height: 100%;
+}
+
+main {
+  background-color: var(--dark-bg);
+  border: 2px solid;
+  border-color: var(--edge-hi) var(--edge-lo) var(--edge-lo) var(--edge-hi);
+  box-shadow: 0 10px 28px rgba(0, 0, 40, .35);
+  margin: 1rem auto;
+  max-width: calc(100% - 1rem);
+}
+
+nav {
+  background: linear-gradient(90deg, var(--title-a), var(--title-b));
+}
+
+nav > :first-child {
+  color: #ffffff;
+}
+
+input[type=text] {
+  border-radius: 0;
+  border: 2px solid;
+  border-color: var(--search-border) var(--edge-hi) var(--edge-hi) var(--search-border);
+}
+
+.thumbnails > a {
+  border: 1px solid var(--edge-lo);
+}
+
+.thumbnails > a:hover {
+  border-color: var(--title-b);
+}
+
+/* The New Internet: names, sites and rings */
+
+.ni {
+  background-color: #ffffff;
+  border: 2px solid;
+  border-color: var(--edge-lo) var(--edge-hi) var(--edge-hi) var(--edge-lo);
+  margin: 1rem 0;
+  padding: 0 0.75rem 0.75rem;
+}
+
+ul.ni {
+  list-style: none;
+}
+
+ul.ni::before {
+  content: '★ The New Internet';
+}
+
+ul.ni::before, .ni h2 {
+  background: linear-gradient(90deg, var(--title-a), var(--title-b));
+  color: #ffffff;
+  display: block;
+  font-size: 1rem;
+  font-weight: bold;
+  margin: 0 -0.75rem 0.5rem;
+  padding: 0.25rem 0.75rem;
+}
+
+.ni * + h2 {
+  margin-top: 0.75rem;
+}
+
+ul.ni > li + li {
+  border-top: 1px dotted var(--edge-lo);
+  margin-top: 0.4rem;
+  padding-top: 0.4rem;
+}
+
+.ni-names {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  list-style: none;
+  padding: 0;
+}
+
+.ni-names small {
+  color: var(--muted);
+}
+
+.ni pre, .ni code {
+  background-color: var(--dark-fg);
+  color: #5ee08a;
+  overflow-x: auto;
+  padding: 0.1rem 0.3rem;
+}
+
+.ni pre {
+  padding: 0.5rem;
+}
+
+form.ni-search {
+  margin: 0;
+  padding: 0;
+}
+
+input[type=submit], a.visit {
+  background-color: #c0c0c0;
+  border: 2px solid;
+  border-color: var(--edge-hi) #404040 #404040 var(--edge-hi);
+  color: #000000;
+  cursor: pointer;
+  display: inline-block;
+  font: inherit;
+  padding: 0.2rem 0.9rem;
+}
+
+input[type=submit]:active, a.visit:active {
+  border-color: #404040 var(--edge-hi) var(--edge-hi) #404040;
+}
+
+a.visit:visited {
+  color: #000000;
+}
+
+a:focus-visible, input:focus-visible {
+  outline: 2px dashed var(--title-b);
+  outline-offset: 2px;
+}

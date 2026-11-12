@@ -11,6 +11,7 @@ pub struct InscriptionHtml {
   pub id: InscriptionId,
   pub inscription: Inscription,
   pub next: Option<InscriptionId>,
+  pub ni: NiRolesHtml,
   pub number: i32,
   pub output: Option<TxOut>,
   pub parents: Vec<InscriptionId>,

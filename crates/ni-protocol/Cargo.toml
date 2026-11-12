@@ -1,0 +1,20 @@
+[package]
+name = "ni-protocol"
+version = "0.1.0"
+description = "The New Internet protocol v0: ops, names, ids, paths, pins and site versions (docs/PROTOCOL.md)"
+edition = "2024"
+rust-version = "1.85"
+publish = false
+
+# The versions ord 0.29.1's lockfile already has, so our ord fork gains no new crates by depending on this one.
+[dependencies]
+brotli-decompressor = "6.0.1"
+flate2 = "1.1.10"
+# float_roundtrip parses numbers exactly as JavaScript does, so an op is valid in both (vectors.json); preserve_order
+# keeps an object's keys as written, which encode_op needs to match ni-protocol's encodeOp byte for byte
+serde_json = { version = "1.0.81", features = ["float_roundtrip", "preserve_order"] }
+# a site host for a name that can't be its own label (site_host)
+sha2 = "0.10.9"
+
+[dev-dependencies]
+hex = "0.4.3"

@@ -1,0 +1,17 @@
+<section class=ni>
+  <h2>Find a name</h2>
+  <form class=ni-search action=/search method=get>
+    <input type=text name=query aria-label=Name placeholder=alice.ltc autocapitalize=off autocomplete=off
+      autocorrect=off spellcheck=false>
+    <input type=submit value=Go>
+  </form>
+%% if !self.names.is_empty() {
+  <h2>New names</h2>
+  <ul class=ni-names>
+%%   for name in &self.names {
+    <li><a href=/name/{{ name.name }}>{{ name.name }}</a> <small>block {{ name.brief.height }}</small></li>
+%%   }
+  </ul>
+%% }
+</section>
+$$ Trusted(&self.home)

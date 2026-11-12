@@ -1,0 +1,50 @@
+%% if !self.roles.is_empty() {
+<ul class=ni>
+%% for role in &self.roles {
+%%   match role {
+%%     Role::Registration { name, outcome } => {
+  <li>Name registration: <a href=/name/{{ name }}>{{ name }}</a>,
+%%       match outcome {
+%%         Outcome::Won => {
+    the first, so it holds the name</li>
+%%         }
+%%         Outcome::Lost(winner) => {
+    not counted: <a href=/inscription/{{ winner.id }}>inscription {{ winner.number }}</a> has the name</li>
+%%         }
+%%       }
+%%     }
+%%     Role::Points { name, site, current } => {
+  <li>Points <a href=/name/{{ name }}>{{ name }}</a> to <a class=collapse href=/inscription/{{ site }}>{{ site }}</a>
+%%       if *current {
+    · <a href=/ni/{{ name }}/>Visit</a></li>
+%%       } else {
+    (replaced by a newer one)</li>
+%%       }
+%%     }
+%%     Role::Version { root, number, message, changes } => {
+  <li>Version {{ number }} of <a href=/inscription/{{ root.id }}>site {{ root.number }}</a>:
+    {{ message.as_deref().unwrap_or("no message") }} · <a href=/ni/{{ root.id }}@{{ number }}/>Visit</a>
+%%       if changes.is_empty() {
+    <div>no files changed</div>
+%%       } else {
+    <div class=monospace>{{ Self::changes(changes) }}</div>
+%%       }
+  </li>
+%%     }
+%%     Role::Site { versions } => {
+  <li>Site root: {{ Self::count(*versions, "version") }} · <a href=/ni/{{ self.id }}/>Visit</a></li>
+%%     }
+%%     Role::Ring { ring, title, members, update } => {
+%%       if *update {
+  <li>Webring update of <a href=/inscription/{{ ring }}>{{ title }}</a>: {{ Self::count(*members, "member") }}</li>
+%%       } else {
+  <li>Webring: {{ title }}, {{ Self::count(*members, "member") }}</li>
+%%       }
+%%     }
+%%     Role::NotCounted { op, why } => {
+  <li>{{ op }}, not counted: {{ why }}</li>
+%%     }
+%%   }
+%% }
+</ul>
+%% }

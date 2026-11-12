@@ -2601,6 +2601,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "ni-protocol"
+version = "0.1.0"
+dependencies = [
+ "brotli-decompressor",
+ "flate2",
+ "hex",
+ "serde_json",
+ "sha2 0.10.9",
+]
+
+[[package]]
 name = "nix"
 version = "0.31.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2816,6 +2827,7 @@ dependencies = [
  "miniscript",
  "mockcore",
  "mp4",
+ "ni-protocol",
  "nix",
  "ordinals",
  "pretty_assertions",

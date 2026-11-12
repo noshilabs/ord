@@ -1,3 +1,7 @@
+> **This fork** is ord 0.29.1 on Litecoin ([LITECOIN.md](LITECOIN.md)). With `--index-ni`, it also indexes
+> [The New Internet](NI.md)'s names, sites and webrings in its own tables and serves them at `/r/ni/*`, `/ni/*` and
+> `/name/*`. Without that flag it is upstream ord.
+
 <h1 align=center><code>ord</code></h1>
 
 <div align=center>

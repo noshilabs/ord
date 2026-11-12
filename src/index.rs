@@ -42,6 +42,7 @@ pub(crate) mod entry;
 pub mod event;
 mod fetcher;
 mod lot;
+pub(crate) mod ni;
 mod reorg;
 mod rtx;
 mod updater;
@@ -208,6 +209,7 @@ pub struct Index {
   index_runes: bool,
   index_sats: bool,
   index_transactions: bool,
+  ni: Option<ni::Ni>,
   path: PathBuf,
   settings: Settings,
   started: DateTime<Utc>,
@@ -454,7 +456,7 @@ impl Index {
       u32::MAX
     };
 
-    Ok(Self {
+    let mut index = Self {
       genesis_block_coinbase_txid: genesis_block_coinbase_transaction.compute_txid(),
       client,
       database,
@@ -468,11 +470,16 @@ impl Index {
       index_sats,
       index_transactions,
       index_inscriptions,
+      ni: None,
       settings: settings.clone(),
       path,
       started: Utc::now(),
       unrecoverably_reorged: AtomicBool::new(false),
-    })
+    };
+
+    index.ni = ni::Ni::open(&index)?;
+
+    Ok(index)
   }
 
   #[cfg(test)]

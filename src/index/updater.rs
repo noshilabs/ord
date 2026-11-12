@@ -388,6 +388,16 @@ impl Updater<'_> {
       rune_updater.update()?;
     }
 
+    if let Some(ni) = self.index.ni() {
+      ni.index_block(
+        self.index,
+        wtx,
+        &block,
+        self.height,
+        &inscription_id_to_sequence_number,
+      )?;
+    }
+
     height_to_block_header.insert(&self.height, &block.header.store())?;
 
     self.height += 1;

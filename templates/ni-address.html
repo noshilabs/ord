@@ -1,0 +1,12 @@
+<h1>Address {{ self.address.address }}</h1>
+%% if !self.names.is_empty() {
+<section class=ni>
+  <h2>Names</h2>
+  <ul class=ni-names>
+%%   for name in &self.names {
+    <li><a href=/name/{{ name.name }}>{{ name.name }}</a></li>
+%%   }
+  </ul>
+</section>
+%% }
+$$ Trusted(&self.address)

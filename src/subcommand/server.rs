@@ -44,6 +44,7 @@ pub use server_config::ServerConfig;
 mod accept_encoding;
 mod accept_json;
 mod error;
+mod ni;
 pub mod query;
 mod r;
 mod server_config;
@@ -92,6 +93,11 @@ static SAT_AT_INDEX_PATH: LazyLock<Regex> =
 pub struct Server {
   #[arg(long, help = "Accept PSBT offer submissions to server.")]
   pub(crate) accept_offers: bool,
+  #[arg(
+    long,
+    help = "Serve the content of inscription <HOMEPAGE> at `/`. The explorer stays reachable from /blocks."
+  )]
+  pub(crate) homepage: Option<InscriptionId>,
   #[arg(
     long,
     help = "Listen on <ADDRESS> for incoming requests. [default: 0.0.0.0]"
@@ -153,6 +159,11 @@ pub struct Server {
     help = "Poll Bitcoin Core every <POLLING_INTERVAL>."
   )]
   pub(crate) polling_interval: humantime::Duration,
+  #[arg(
+    long,
+    help = "With --index-ni, serve each NI site on its own host, <label>.<SITES_DOMAIN> (maya.ltc at maya-ltc.<SITES_DOMAIN>), and redirect /ni/<name>/ there. A URL sets the redirects' scheme and port (http://localhost:8080). Off by default."
+  )]
+  pub(crate) sites_domain: Option<String>,
 }
 
 impl Server {
@@ -203,6 +214,7 @@ impl Server {
         csp_origin: self.csp_origin.clone(),
         decompress: self.decompress,
         domain: acme_domains.first().cloned(),
+        homepage: self.homepage,
         index_sats: index.has_sat_index(),
         json_api_enabled: !self.disable_json_api,
         proxy: self.proxy.clone(),
@@ -350,8 +362,13 @@ impl Server {
 
       let router = router.merge(proxiable_routes);
 
+      let router = ni::layer(
+        router.fallback(Self::fallback),
+        &index,
+        self.sites_domain.as_deref(),
+      )?;
+
       let router = router
-        .fallback(Self::fallback)
         .layer(middleware::from_fn(
           Self::reject_service_worker_script_requests,
         ))
@@ -1161,13 +1178,20 @@ impl Server {
   async fn home(
     Extension(server_config): Extension<Arc<ServerConfig>>,
     Extension(index): Extension<Arc<Index>>,
-  ) -> ServerResult<PageHtml<HomeHtml>> {
+    Extension(settings): Extension<Arc<Settings>>,
+    accept_encoding: AcceptEncoding,
+  ) -> ServerResult {
+    if let Some(id) = server_config.homepage {
+      return ni::homepage(&index, &settings, &server_config, id, accept_encoding).await;
+    }
+
     task::block_in_place(|| {
-      Ok(
+      ni::home(
+        &index,
+        server_config.clone(),
         HomeHtml {
           inscriptions: index.get_home_inscriptions()?,
-        }
-        .page(server_config),
+        },
       )
     })
   }
@@ -1274,16 +1298,16 @@ impl Server {
           runes_balances,
         } = info;
 
-        AddressHtml {
+        let html = AddressHtml {
           address,
           header: true,
           inscriptions,
           outputs,
           runes_balances,
           sat_balance,
-        }
-        .page(server_config)
-        .into_response()
+        };
+
+        ni::address(&index, server_config, html)?
       })
     })
   }
@@ -1508,6 +1532,8 @@ impl Server {
         Ok(Redirect::to(&format!("/address/{query}")))
       } else if re::SATPOINT.is_match(query) {
         Ok(Redirect::to(&format!("/satpoint/{query}")))
+      } else if let Some(name) = ni::search_name(&index, query) {
+        Ok(Redirect::to(&format!("/name/{name}")))
       } else {
         Ok(Redirect::to(&format!("/sat/{query}")))
       }
@@ -1846,6 +1872,8 @@ impl Server {
 
         let properties = inscription.properties();
 
+        let ni = ni::roles(index, info.id, &inscription)?;
+
         InscriptionHtml {
           chain: server_config.chain,
           charms: Charm::Vindicated.unset(info.charms.iter().fold(0, |mut acc, charm| {
@@ -1859,6 +1887,7 @@ impl Server {
           id: info.id,
           inscription,
           next: info.next,
+          ni,
           number: info.number,
           output: txout,
           parents: info.parents,
@@ -2322,6 +2351,9 @@ mod tests {
     serde::de::DeserializeOwned,
     tempfile::TempDir,
   };
+
+  mod ni_browse;
+  mod ni_pages;
 
   const RUNE: u128 = 99246114928149462;
 
