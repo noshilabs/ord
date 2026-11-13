@@ -147,6 +147,62 @@
    [
     "bob.sats",
     "bob.sats"
+   ],
+   [
+    "-alice.ltc",
+    "-alice.ltc"
+   ],
+   [
+    "alice-.ltc",
+    "alice-.ltc"
+   ],
+   [
+    "alice.-ltc",
+    "alice.-ltc"
+   ],
+   [
+    "alice.ltc-",
+    "alice.ltc-"
+   ],
+   [
+    "al_ice.ltc",
+    "al_ice.ltc"
+   ],
+   [
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.ltc",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.ltc"
+   ],
+   [
+    "aliçe.ltc",
+    "aliçe.ltc"
+   ],
+   [
+    "😀.ltc",
+    "😀.ltc"
+   ],
+   [
+    "MÜNCHEN.ltc",
+    "münchen.ltc"
+   ],
+   [
+    "👨‍👩‍👧.ltc",
+    "👨‍👩‍👧.ltc"
+   ],
+   [
+    "ΣΊΣΥΦΟΣ.ltc",
+    "σίσυφοσ.ltc"
+   ],
+   [
+    "名前.ltc",
+    "名前.ltc"
+   ],
+   [
+    "Kite.ltc",
+    "kite.ltc"
+   ],
+   [
+    "аlice.ltc",
+    "аlice.ltc"
    ]
   ],
   "invalid": [
@@ -157,23 +213,13 @@
    "alice.",
    "alice..ltc",
    "blog.alice.ltc",
-   "-alice.ltc",
-   "alice-.ltc",
-   "alice.-ltc",
-   "alice.ltc-",
    "al ice.ltc",
-   "al_ice.ltc",
    "alice.ltc.",
-   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.ltc",
-   "aliçe.ltc",
    "münchen.de",
-   "Kite.ltc",
-   "аlice.ltc",
    "alice。ltc",
    "alice.ltc/",
    "@alice.ltc",
    "alice.ltc\u0000",
-   "😀.ltc",
    "alice.ltc",
    "​alice.ltc",
    "᠎alice.ltc",
@@ -183,7 +229,20 @@
    "bob.COM",
    "maya.app",
    "maya.web",
-   "a.xn--p1ai"
+   "a.xn--p1ai",
+   "al:ice.ltc",
+   "a%20b.ltc",
+   "a#b.ltc",
+   "a?b.ltc",
+   "a\\b.ltc",
+   "a‮b.ltc",
+   "a⁠b.ltc",
+   "a\tb.ltc",
+   "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé.ltc",
+   "名前.com",
+   "\"alice.ltc\"",
+   "<b>.ltc",
+   "a`b.ltc"
   ],
   "invalidNonString": [
    null,
@@ -239,6 +298,18 @@
    [
     "blog.alice.ltc",
     null
+   ],
+   [
+    "münchen.ltc",
+    "h--oq4543yjvfdgijsbkc6rvpc7lfhu35afdhlz3snmca4lo6anttha"
+   ],
+   [
+    "😀.ltc",
+    "h--c2d5ronqmlvbaah2gmplhbvg6k4mjniuw4jnyxuge3se4uvtqx5q"
+   ],
+   [
+    "al_ice.ltc",
+    "h--uivh2m3qccvbu2m33jv6yqxieqclqjuvqeztlni34n5uker4r5na"
    ]
   ],
   "read": [

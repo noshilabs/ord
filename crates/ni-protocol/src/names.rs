@@ -1,6 +1,7 @@
 // Name normalization (PROTOCOL.md, Names): two labels, `label.tld`, with any TLD that ICANN hasn't delegated, so a name
-// never stands for a real domain; subnames are an open question, so `blog.alice.ltc` is not a v0 name. And the host
-// label that gives each name its own origin.
+// never stands for a real domain; subnames are an open question, so `blog.alice.ltc` is not a v0 name. A label is any
+// text without spaces, as ordinals' other names are (`.sats`, `.lits`): letters of any script and emoji included. And
+// the host label that gives each name its own origin.
 
 use {sha2::Digest, std::sync::OnceLock};
 
@@ -38,27 +39,35 @@ pub fn trim_space(s: &str) -> &str {
   s.trim_matches(is_space)
 }
 
-fn is_label(label: &str) -> bool {
-  (1..=63).contains(&label.len())
-    && label
-      .bytes()
-      .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-')
-    && !label.starts_with('-')
-    && !label.ends_with('-')
+/// The most a name may be, in UTF-8 bytes: a DNS name's limit, so an index's keys stay small.
+pub const NAME_MAX: usize = 255;
+
+/// What a name may not hold: a space of any kind, a control character, a character that shows nothing or turns the
+/// text's direction (so two names never look the same with one hidden inside), the few that mean something in an
+/// address (a path, a pin, a query, a fragment, a port, an escape), and markup's quotes and brackets. The zero-width
+/// joiner stays: emoji are made of it.
+fn is_barred(c: char) -> bool {
+  is_space(c)
+    || c.is_control()
+    || matches!(
+      c,
+      '\u{180e}' | '\u{200b}' | '\u{2060}' | '\u{202a}'..='\u{202e}' | '\u{2066}'..='\u{2069}'
+        | '/' | '\\' | '@' | '?' | '#' | ':' | '%' | '"' | '<' | '>' | '`'
+    )
 }
 
-/// `label.tld`, trimmed and lowercased, with a TLD ICANN hasn't delegated; ASCII only, so look-alikes can't register
-/// someone else's name. Punycode labels (`xn--…`) pass as the ASCII they are; they are not decoded.
+/// `label.tld`, trimmed and lowercased by Unicode's rules, with a TLD ICANN hasn't delegated. A label is any text
+/// without a barred character or a dot: `maya.ltc`, `münchen.ltc`, `😀.ltc`. Look-alikes in other scripts are names
+/// of their own, as on `.sats`. Punycode (`xn--…`) is text like any other,
+/// not decoded.
 pub fn normalize_name(text: &str) -> Option<String> {
-  let text = trim_space(text);
-  // checked before lowercasing: Unicode case mapping folds some non-ASCII letters into ASCII (the Kelvin sign
-  // becomes "k"), which would let a look-alike register as someone else's name
-  if !text.bytes().all(|b| (0x21..=0x7e).contains(&b)) {
+  // a character at a time: lowercasing with context (Greek's final sigma) is where implementations part
+  let name: String = trim_space(text).chars().flat_map(char::to_lowercase).collect();
+  if name.len() > NAME_MAX || name.chars().any(is_barred) {
     return None;
   }
-  let name = text.to_ascii_lowercase();
   let (label, tld) = name.split_once('.')?;
-  (is_label(label) && is_label(tld) && !is_icann(tld)).then_some(name)
+  (!label.is_empty() && !tld.is_empty() && !tld.contains('.') && !is_icann(tld)).then_some(name)
 }
 
 /// A site host's label, read back: a name, or the hash of one (PROTOCOL.md, Site hosts).
@@ -91,11 +100,13 @@ fn base32(bytes: &[u8]) -> String {
 }
 
 /// The host label of a name's own origin (PROTOCOL.md, Site hosts): `maya.ltc` is `maya-ltc`, with exactly one
-/// hyphen, so it reads back one way only. A name with a hyphen of its own (punycode included), or one that would pass
-/// 63 characters, is `h--` and the base32 of its SHA-256. None for anything that isn't a name.
+/// hyphen, so it reads back one way only. A name of anything but a–z and 0–9 (a hyphen of its own, punycode, another
+/// script, an emoji), or one that would pass 63 characters, is `h--` and the base32 of its SHA-256. None for anything
+/// that isn't a name.
 pub fn site_host(text: &str) -> Option<String> {
   let name = normalize_name(text)?;
-  if !name.contains('-') && name.len() <= 63 {
+  let plain = name.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'.');
+  if plain && name.len() <= 63 {
     return Some(name.replace('.', "-"));
   }
   Some(format!(
