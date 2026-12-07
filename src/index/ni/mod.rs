@@ -31,6 +31,7 @@ use super::*;
 
 mod browse;
 mod files;
+pub mod ltc20;
 pub mod op;
 
 pub use {
@@ -114,7 +115,8 @@ const VERSION: &str = "version";
 /// 1: names are plain text, and a name's first inscription wins (PROTOCOL.md, Names)
 /// 2: what a root's metadata says of its site is kept (NI_ABOUT)
 /// 3: every file is kept by its type (NI_FILES)
-const TABLES_VERSION: u64 = 3;
+/// 4: LTC-20 tokens and balances, as ord20-indexer counts them (ltc20.rs)
+const TABLES_VERSION: u64 = 4;
 /// The op cache's budget, in Op::weight plus CACHED_OP_OVERHEAD per entry. Most ops are tiny, but a commit can
 /// hold 1,000 paths, and anyone can inscribe as many as they like.
 const MAX_CACHED_OP_BYTES: usize = 256 << 20;
@@ -388,13 +390,15 @@ impl Ni {
   }
 
   /// The updater's hook, after a block's inscriptions are indexed: new name registrations that may win, and every
-  /// valid op with what it changes.
+  /// valid op with what it changes; and LTC-20's messages and transfers, which need each input's value
+  /// (`input_values`, by transaction, as the updater found them).
   pub(super) fn index_block(
     &self,
     index: &Index,
     wtx: &WriteTransaction,
     block: &updater::BlockData,
     height: u32,
+    input_values: &[Vec<u64>],
     id_to_sequence_number: &Table<'_, InscriptionIdValue, u32>,
   ) -> Result {
     {
@@ -411,6 +415,7 @@ impl Ni {
       .filter(|(_, envelopes)| !envelopes.is_empty())
       .collect::<Vec<(Txid, Vec<ParsedEnvelope>)>>();
     files::index_block(wtx, &envelopes, id_to_sequence_number)?;
+    ltc20::index_block(index, wtx, block, height, input_values, &envelopes, id_to_sequence_number)?;
     let found = self.ops_in(wtx, &envelopes, id_to_sequence_number)?;
     {
       // the first valid inscription of a name wins: the lowest sequence number, which a later block never has

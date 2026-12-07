@@ -335,6 +335,9 @@ impl Updater<'_> {
       wtx.open_table(INSCRIPTION_ID_TO_SEQUENCE_NUMBER)?;
     let mut statistic_to_count = wtx.open_table(STATISTIC_TO_COUNT)?;
 
+    // each transaction's input values, for NI (LTC-20 finds where a transfer lands by them)
+    let mut input_values = vec![Vec::new(); block.txdata.len()];
+
     if self.index.index_inscriptions || self.index.index_addresses || self.index.index_sats {
       self.index_utxo_entries(
         &block,
@@ -346,6 +349,7 @@ impl Updater<'_> {
         &mut statistic_to_count,
         &mut sat_ranges_written,
         &mut outputs_in_block,
+        &mut input_values,
       )?;
     }
 
@@ -394,6 +398,7 @@ impl Updater<'_> {
         wtx,
         &block,
         self.height,
+        &input_values,
         &inscription_id_to_sequence_number,
       )?;
     }
@@ -422,6 +427,7 @@ impl Updater<'_> {
     statistic_to_count: &mut Table<'wtx, u64, u64>,
     sat_ranges_written: &mut u64,
     outputs_in_block: &mut u64,
+    input_values: &mut [Vec<u64>],
   ) -> Result {
     let mut collection_to_latest_child =
       wtx.open_table(COLLECTION_SEQUENCE_NUMBER_TO_LATEST_CHILD_SEQUENCE_NUMBER)?;
@@ -608,6 +614,13 @@ impl Updater<'_> {
         .iter()
         .map(|entry| entry.parse(self.index))
         .collect::<Vec<ParsedUtxoEntry>>();
+
+      if self.index.ni().is_some() {
+        input_values[tx_offset] = input_utxo_entries
+          .iter()
+          .map(ParsedUtxoEntry::total_value)
+          .collect();
+      }
 
       let mut output_utxo_entries = tx
         .output

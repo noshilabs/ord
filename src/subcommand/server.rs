@@ -86,9 +86,6 @@ struct Search {
 #[folder = "static"]
 struct StaticAssets;
 
-static SAT_AT_INDEX_PATH: LazyLock<Regex> =
-  LazyLock::new(|| Regex::new(r"^/r/sat/[^/]+/at/[^/]+$").unwrap());
-
 #[derive(Debug, Parser, Clone)]
 pub struct Server {
   #[arg(long, help = "Accept PSBT offer submissions to server.")]
@@ -337,6 +334,12 @@ impl Server {
         )
         .route("/r/sat/{sat_number}", get(r::sat))
         .route("/r/sat/{sat_number}/{page}", get(r::sat_paginated))
+        // NI: never proxied, a sat number is this chain's own (see proxy_layer)
+        .route("/r/sat/{sat_number}/at/{index}", get(r::sat_at_index))
+        .route(
+          "/r/sat/{sat_number}/at/{index}/content",
+          get(r::sat_at_index_content),
+        )
         .route("/r/tx/{txid}", get(r::tx))
         .route(
           "/r/undelegated-content/{inscription_id}",
@@ -353,11 +356,6 @@ impl Server {
         )
         .route("/r/inscription/{inscription_id}", get(r::inscription))
         .route("/r/metadata/{inscription_id}", get(r::metadata))
-        .route("/r/sat/{sat_number}/at/{index}", get(r::sat_at_index))
-        .route(
-          "/r/sat/{sat_number}/at/{index}/content",
-          get(r::sat_at_index_content),
-        )
         .layer(middleware::from_fn(Self::proxy_layer));
 
       let router = router.merge(proxiable_routes);
@@ -627,8 +625,13 @@ impl Server {
     Ok(acceptor)
   }
 
+  // NI: the proxy is another chain (a Litecoin mirror's --proxy is a Bitcoin ord), so only an inscription this
+  // chain doesn't have is asked there. A 404 for one it has (no metadata, no children page) stays this chain's
+  // answer, and sat lookups are never proxied: sat numbers are each chain's own, and upstream asked the proxy for
+  // `/r/sat/<n>/at/<i>` whenever this chain had nothing there.
   async fn proxy_layer(
     server_config: Extension<Arc<ServerConfig>>,
+    Extension(index): Extension<Arc<Index>>,
     request: http::Request<axum::body::Body>,
     next: middleware::Next,
   ) -> ServerResult {
@@ -636,31 +639,33 @@ impl Server {
 
     let response = next.run(request).await;
 
-    if let Some(proxy) = &server_config.proxy {
-      if response.status() == StatusCode::NOT_FOUND {
-        return task::block_in_place(|| Server::proxy(proxy, &path));
-      }
-
-      // `/r/sat/<SAT_NUMBER>/at/<INDEX>` does not return a 404 when no
-      // inscription is present, so we must deserialize and check the body.
-      if SAT_AT_INDEX_PATH.is_match(&path) {
-        let (parts, body) = response.into_parts();
-
-        let bytes = axum::body::to_bytes(body, usize::MAX)
-          .await
-          .map_err(|err| anyhow!(err))?;
-
-        if let Ok(api::SatInscription { id: None }) =
-          serde_json::from_slice::<api::SatInscription>(&bytes)
-        {
-          return task::block_in_place(|| Server::proxy(proxy, &path));
-        }
-
-        return Ok(Response::from_parts(parts, axum::body::Body::from(bytes)));
+    if let Some(proxy) = &server_config.proxy
+      && response.status() == StatusCode::NOT_FOUND
+      && Self::proxied_inscription(&path)
+        .is_some_and(|id| !index.inscription_exists(id).unwrap_or(true))
+    {
+      // only what the other chain has: anything else (its 404, an error, a slow or refused answer) is this
+      // chain's own 404, so a gateway that is down or blocks us never turns a missing id into an error
+      match task::block_in_place(|| Server::proxy(proxy, &path)) {
+        Ok(found) if found.status().is_success() => return Ok(found),
+        Ok(_) => {}
+        Err(err) => log::warn!("proxy for {path}: {err:?}"),
       }
     }
 
     Ok(response)
+  }
+
+  /// The inscription a proxiable path names: `/content/<id>`, `/r/children/<id>[/<page>]`, `/r/inscription/<id>`,
+  /// `/r/metadata/<id>`.
+  fn proxied_inscription(path: &str) -> Option<InscriptionId> {
+    ["/content/", "/r/children/", "/r/inscription/", "/r/metadata/"]
+      .iter()
+      .find_map(|prefix| path.strip_prefix(prefix))?
+      .split('/')
+      .next()?
+      .parse()
+      .ok()
   }
 
   async fn reject_service_worker_script_requests(
@@ -2301,21 +2306,34 @@ impl Server {
   }
 
   fn proxy(proxy: &Url, path: &str) -> ServerResult<Response> {
-    let response = reqwest::blocking::Client::new()
+    // NI: a gateway that doesn't answer in time leaves the id missing here (proxy_layer)
+    let response = reqwest::blocking::Client::builder()
+      .timeout(Duration::from_secs(10))
+      .build()
+      .map_err(|err| anyhow!(err))?
       .get(format!("{}{}", proxy, &path[1..]))
       .send()
       .map_err(|err| anyhow!(err))?;
 
     let status = response.status();
 
-    let mut headers = response.headers().clone();
+    // NI: served as this mirror's own content: only what describes the bytes is kept (never the gateway's cookies or
+    // its CDN's headers), and the page may load from this origin alone, as local content may, so a visitor never
+    // reaches the gateway itself
+    let mut headers = HeaderMap::new();
+    for name in [
+      header::CONTENT_TYPE,
+      header::CONTENT_ENCODING,
+      header::CACHE_CONTROL,
+    ] {
+      if let Some(value) = response.headers().get(&name) {
+        headers.insert(name, value.clone());
+      }
+    }
 
     headers.insert(
       header::CONTENT_SECURITY_POLICY,
-      HeaderValue::from_str(&format!(
-        "default-src 'self' {proxy} 'unsafe-eval' 'unsafe-inline' data: blob:"
-      ))
-      .map_err(|err| ServerError::Internal(Error::from(err)))?,
+      HeaderValue::from_static("default-src 'self' 'unsafe-eval' 'unsafe-inline' data: blob:"),
     );
 
     Ok(
@@ -8493,6 +8511,87 @@ next
   }
 
   #[test]
+  fn proxy_is_asked_only_for_inscriptions_this_chain_lacks() {
+    // a proxy nobody answers: anything asked of it fails
+    let server = TestServer::builder()
+      .chain(Chain::Regtest)
+      .server_option("--proxy", "http://127.0.0.1:1/")
+      .build();
+
+    server.mine_blocks(1);
+
+    let txid = server.core.broadcast_tx(TransactionTemplate {
+      inputs: &[(1, 0, 0, inscription("text/plain", "ours").to_witness())],
+      ..default()
+    });
+
+    server.mine_blocks(1);
+
+    let id = InscriptionId { txid, index: 0 };
+
+    server.assert_response(format!("/content/{id}"), StatusCode::OK, "ours");
+
+    // this chain's own 404s are answered here
+    assert_eq!(
+      server.get(format!("/r/metadata/{id}")).status(),
+      StatusCode::NOT_FOUND
+    );
+    assert_ne!(
+      server.get("/r/sat/5000000000/at/0").status(),
+      StatusCode::INTERNAL_SERVER_ERROR
+    );
+
+    // an inscription this chain doesn't have is asked of the proxy, and one it can't answer stays missing here
+    let theirs = InscriptionId {
+      txid: Txid::all_zeros(),
+      index: 7,
+    };
+    assert_eq!(
+      server.get(format!("/content/{theirs}")).status(),
+      StatusCode::NOT_FOUND
+    );
+    assert_eq!(
+      server.get(format!("/r/children/{theirs}/1")).status(),
+      StatusCode::NOT_FOUND
+    );
+
+    // a proxy that answers: what it has comes through, what it doesn't is this chain's 404
+    let other = TestServer::builder().chain(Chain::Regtest).build();
+    other.mine_blocks(2);
+    let txid = other.core.broadcast_tx(TransactionTemplate {
+      inputs: &[(2, 0, 0, inscription("text/plain", "theirs").to_witness())],
+      ..default()
+    });
+    other.mine_blocks(1);
+    let theirs = InscriptionId { txid, index: 0 };
+    let server = TestServer::builder()
+      .chain(Chain::Regtest)
+      .server_option("--proxy", other.url.as_ref())
+      .build();
+    server.mine_blocks(1);
+    server.assert_response(format!("/content/{theirs}"), StatusCode::OK, "theirs");
+    // served as this mirror's own: its CSP, none of the gateway's other headers
+    let found = server.get(format!("/content/{theirs}"));
+    assert_eq!(
+      found.headers().get(header::CONTENT_SECURITY_POLICY).unwrap(),
+      "default-src 'self' 'unsafe-eval' 'unsafe-inline' data: blob:"
+    );
+    assert_eq!(found.headers().get(header::CONTENT_TYPE).unwrap(), "text/plain");
+    let nowhere = InscriptionId {
+      txid: Txid::all_zeros(),
+      index: 7,
+    };
+    let missing = server.get(format!("/r/inscription/{nowhere}"));
+    assert_eq!(missing.status(), StatusCode::NOT_FOUND);
+    assert!(
+      missing
+        .headers()
+        .get(header::CONTENT_SECURITY_POLICY)
+        .is_none_or(|csp| !csp.to_str().unwrap().contains(other.url.as_str()))
+    );
+  }
+
+  #[test]
   fn service_worker_script_requests_are_forbidden() {
     let server = TestServer::builder().chain(Chain::Regtest).build();
 
@@ -8742,8 +8841,9 @@ next
     );
   }
 
+  // NI: upstream proxied sat lookups; a sat number is each chain's own, so they never are (proxy_layer)
   #[test]
-  fn sat_at_index_proxy() {
+  fn sat_at_index_is_never_proxied() {
     let server = TestServer::builder()
       .index_sats()
       .chain(Chain::Regtest)
@@ -8751,14 +8851,8 @@ next
 
     server.mine_blocks(1);
 
-    let inscription = Inscription {
-      content_type: Some("text/html".into()),
-      body: Some("foo".into()),
-      ..default()
-    };
-
     let txid = server.core.broadcast_tx(TransactionTemplate {
-      inputs: &[(1, 0, 0, inscription.to_witness())],
+      inputs: &[(1, 0, 0, inscription("text/html", "foo").to_witness())],
       ..default()
     });
 
@@ -8771,118 +8865,30 @@ next
       server.get_json::<api::SatInscription>(format!("/r/sat/{ordinal}/at/-1")),
       api::SatInscription { id: Some(id) }
     );
+    server.assert_response(
+      format!("/r/sat/{ordinal}/at/-1/content"),
+      StatusCode::OK,
+      "foo",
+    );
 
-    let server_with_proxy = TestServer::builder()
-      .chain(Chain::Regtest)
-      .server_option("--proxy", server.url.as_ref())
-      .build();
     let sat_indexed_server_with_proxy = TestServer::builder()
       .index_sats()
       .chain(Chain::Regtest)
       .server_option("--proxy", server.url.as_ref())
       .build();
 
-    server_with_proxy.mine_blocks(1);
     sat_indexed_server_with_proxy.mine_blocks(1);
-
-    pretty_assert_eq!(
-      server.get_json::<api::SatInscription>(format!("/r/sat/{ordinal}/at/-1")),
-      api::SatInscription { id: Some(id) }
-    );
-
-    pretty_assert_eq!(
-      server_with_proxy.get_json::<api::SatInscription>(format!("/r/sat/{ordinal}/at/-1")),
-      api::SatInscription { id: Some(id) }
-    );
 
     pretty_assert_eq!(
       sat_indexed_server_with_proxy
         .get_json::<api::SatInscription>(format!("/r/sat/{ordinal}/at/-1")),
-      api::SatInscription { id: Some(id) }
+      api::SatInscription { id: None }
     );
-  }
-
-  #[test]
-  fn sat_at_index_content_proxy() {
-    let server = TestServer::builder()
-      .index_sats()
-      .chain(Chain::Regtest)
-      .build();
-
-    server.mine_blocks(1);
-
-    let inscription = Inscription {
-      content_type: Some("text/html".into()),
-      body: Some("foo".into()),
-      ..default()
-    };
-
-    let txid = server.core.broadcast_tx(TransactionTemplate {
-      inputs: &[(1, 0, 0, inscription.to_witness())],
-      ..default()
-    });
-
-    server.mine_blocks(1);
-
-    let id = InscriptionId { txid, index: 0 };
-    let ordinal: u64 = 5000000000;
-
-    pretty_assert_eq!(
-      server.get_json::<api::InscriptionRecursive>(format!("/r/inscription/{id}")),
-      api::InscriptionRecursive {
-        charms: vec![Charm::Coin, Charm::Uncommon],
-        content_type: Some("text/html".into()),
-        content_length: Some(3),
-        delegate: None,
-        fee: 0,
-        height: 2,
-        id,
-        number: 0,
-        output: OutPoint { txid, vout: 0 },
-        sat: Some(Sat(ordinal)),
-        satpoint: SatPoint {
-          outpoint: OutPoint { txid, vout: 0 },
-          offset: 0
-        },
-        timestamp: 2,
-        value: Some(50 * COIN_VALUE),
-        address: Some("rltc1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqnmxrc5".to_string())
-      }
-    );
-
-    server.assert_response(
-      format!("/r/sat/{ordinal}/at/-1/content"),
-      StatusCode::OK,
-      "foo",
-    );
-
-    let server_with_proxy = TestServer::builder()
-      .chain(Chain::Regtest)
-      .server_option("--proxy", server.url.as_ref())
-      .build();
-    let sat_indexed_server_with_proxy = TestServer::builder()
-      .index_sats()
-      .chain(Chain::Regtest)
-      .server_option("--proxy", server.url.as_ref())
-      .build();
-
-    server_with_proxy.mine_blocks(1);
-    sat_indexed_server_with_proxy.mine_blocks(1);
-
-    server.assert_response(
-      format!("/r/sat/{ordinal}/at/-1/content"),
-      StatusCode::OK,
-      "foo",
-    );
-    server_with_proxy.assert_response(
-      format!("/r/sat/{ordinal}/at/-1/content"),
-      StatusCode::OK,
-      "foo",
-    );
-    sat_indexed_server_with_proxy.assert_response(
-      format!("/r/sat/{ordinal}/at/-1/content"),
-      StatusCode::OK,
-      "foo",
+    assert_eq!(
+      sat_indexed_server_with_proxy
+        .get(format!("/r/sat/{ordinal}/at/-1/content"))
+        .status(),
+      StatusCode::NOT_FOUND
     );
   }
 

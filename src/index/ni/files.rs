@@ -274,6 +274,22 @@ pub struct FilePage {
   pub more: bool,
 }
 
+/// A name, as /ni/api/names lists it: the name, its registration, and when.
+#[derive(Debug, PartialEq, Serialize)]
+pub struct NameEntry {
+  pub name: String,
+  pub id: InscriptionId,
+  pub number: i32,
+  pub height: u32,
+  pub time: u32,
+}
+
+#[derive(Debug, Default, Serialize)]
+pub struct NamePage {
+  pub names: Vec<NameEntry>,
+  pub more: bool,
+}
+
 #[derive(Debug, PartialEq, Serialize)]
 pub struct FileType {
   #[serde(rename = "type")]
@@ -463,6 +479,62 @@ impl Index {
           drop(runs.swap_remove(newest));
         }
       }
+    }
+    Ok(Some(Ok(page)))
+  }
+
+  /// GET /ni/api/names: names, newest first, `limit` of them registered before `before` (a registration's id). The
+  /// registrations are NI_OPS' names, in the order they were made: the first of each name, as NI counts them (a name
+  /// claimed again later is no registration). A page reads only the ops it passes, and the names are nine ops in ten.
+  pub fn ni_names(&self, before: Option<&str>, limit: usize) -> Result<Option<Result<NamePage, BadCursor>>> {
+    if self.ni().is_none() {
+      return Ok(None);
+    }
+    let rtx = self.database.begin_read()?;
+    let below = match before {
+      None => u32::MAX,
+      Some(before) => {
+        let known = match op::is_inscription_id(before) {
+          true => rtx
+            .open_table(INSCRIPTION_ID_TO_SEQUENCE_NUMBER)?
+            .get(&before.parse::<InscriptionId>()?.store())?
+            .map(|sequence_number| sequence_number.value()),
+          false => None,
+        };
+        match known {
+          Some(sequence_number) => sequence_number,
+          None => return Ok(Some(Err(BadCursor))),
+        }
+      }
+    };
+    let mut page = NamePage::default();
+    let Some(ops) = ni_table(&rtx, NI_OPS)? else {
+      return Ok(Some(Ok(page)));
+    };
+    let entries = rtx.open_table(SEQUENCE_NUMBER_TO_INSCRIPTION_ENTRY)?;
+    for op in ops.range(..below)?.rev() {
+      let (sequence_number, value) = op?;
+      let (code, height) = value.value();
+      if code != kind::NAME {
+        continue;
+      }
+      if page.names.len() == limit {
+        page.more = true;
+        break;
+      }
+      let entry = InscriptionEntry::load(entries.get(sequence_number.value())?.unwrap().value());
+      let (id, number, time) = (entry.id, entry.inscription_number, entry.timestamp);
+      // the name as its registration says it (from the op cache, or the node)
+      let Some(Op::Name { name }) = self.ni_inscription(entry)?.op.as_deref().cloned() else {
+        continue;
+      };
+      page.names.push(NameEntry {
+        name,
+        id,
+        number,
+        height,
+        time,
+      });
     }
     Ok(Some(Ok(page)))
   }

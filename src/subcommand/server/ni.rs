@@ -639,6 +639,38 @@ fn api(
         Some(Ok(files)) => json(StatusCode::OK, files),
       }
     }
+    Some("names") if raw_arg.is_none() => {
+      let Some(limit) = limit(&params, LIMIT, MAX_LIMIT) else {
+        return Ok(api_error(StatusCode::BAD_REQUEST, "limit is 1 to 1000"));
+      };
+      match index.ni_names(param(&params, "before"), limit)? {
+        None => api_error(StatusCode::NOT_FOUND, NI_OFF),
+        Some(Err(ni::BadCursor)) => api_error(StatusCode::BAD_REQUEST, "before is a registration's id"),
+        Some(Ok(names)) => json(StatusCode::OK, names),
+      }
+    }
+    // LTC-20, as ord20-indexer counts it (index/ni/ltc20.rs): the tokens newest first, one token, an address's
+    Some("ltc20") if raw_arg.is_none() => {
+      let Some(limit) = limit(&params, LIMIT, MAX_LIMIT) else {
+        return Ok(api_error(StatusCode::BAD_REQUEST, "limit is 1 to 1000"));
+      };
+      match index.ni_ltc20_tokens(param(&params, "before"), limit)? {
+        None => api_error(StatusCode::NOT_FOUND, NI_OFF),
+        Some(Err(ni::BadCursor)) => api_error(StatusCode::BAD_REQUEST, "before is a token's tick"),
+        Some(Ok(tokens)) => json(StatusCode::OK, tokens),
+      }
+    }
+    Some("ltc20") => match arg.map(|tick| index.ni_ltc20(tick)).transpose()?.flatten() {
+      Some(token) => json(StatusCode::OK, token),
+      None => api_error(StatusCode::NOT_FOUND, "no such token"),
+    },
+    Some("ltc20-balances") => match arg {
+      None => api_error(StatusCode::BAD_REQUEST, "an address is needed"),
+      Some(address) => match index.ni_ltc20_balances(address)? {
+        None => api_error(StatusCode::NOT_FOUND, NI_OFF),
+        Some(balances) => json(StatusCode::OK, balances),
+      },
+    },
     Some("rings") if raw_arg.is_none() => {
       let Some(limit) = limit(&params, LIMIT, MAX_LIMIT) else {
         return Ok(api_error(StatusCode::BAD_REQUEST, "limit is 1 to 1000"));

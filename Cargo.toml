@@ -47,6 +47,8 @@ tempfile = "3.2.0"
 anyhow = { version = "1.0.90", features = ["backtrace"] }
 axum = { version = "0.8.1", features = ["http2"] }
 axum-server = "0.8.0"
+# LTC-20 amounts, read exactly as ord20-indexer reads them (src/index/ni/ltc20.rs): the same version, so the same parse
+bigdecimal = { version = "=0.4.2", features = ["serde"] }
 base64.workspace = true
 bip322 = "0.0.12"
 bip39 = "3.0.0"
