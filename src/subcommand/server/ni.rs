@@ -645,7 +645,9 @@ fn api(
       };
       match index.ni_names(param(&params, "before"), limit)? {
         None => api_error(StatusCode::NOT_FOUND, NI_OFF),
-        Some(Err(ni::BadCursor)) => api_error(StatusCode::BAD_REQUEST, "before is a registration's id"),
+        Some(Err(ni::BadCursor)) => {
+          api_error(StatusCode::BAD_REQUEST, "before is a registration's id")
+        }
         Some(Ok(names)) => json(StatusCode::OK, names),
       }
     }
@@ -663,6 +665,30 @@ fn api(
     Some("ltc20") => match arg.map(|tick| index.ni_ltc20(tick)).transpose()?.flatten() {
       Some(token) => json(StatusCode::OK, token),
       None => api_error(StatusCode::NOT_FOUND, "no such token"),
+    },
+    // a valid transfer inscription not yet sent, by the output it was made on; an address's, by the address
+    Some("ltc20-transfer") => match arg.and_then(|outpoint| outpoint.parse::<OutPoint>().ok()) {
+      None => api_error(
+        StatusCode::BAD_REQUEST,
+        "an outpoint is needed, as txid:vout",
+      ),
+      Some(outpoint) => match index.ni_ltc20_transfer(outpoint)? {
+        None => api_error(StatusCode::NOT_FOUND, NI_OFF),
+        Some(None) => api_error(StatusCode::NOT_FOUND, "no transfer waiting there"),
+        Some(Some(transfer)) => json(StatusCode::OK, transfer),
+      },
+    },
+    Some("ltc20-transfers") => match arg {
+      None => api_error(StatusCode::BAD_REQUEST, "an address is needed"),
+      Some(address) => {
+        let Some(limit) = limit(&params, LIMIT, MAX_LIMIT) else {
+          return Ok(api_error(StatusCode::BAD_REQUEST, "limit is 1 to 1000"));
+        };
+        match index.ni_ltc20_transfers(address, limit)? {
+          None => api_error(StatusCode::NOT_FOUND, NI_OFF),
+          Some(transfers) => json(StatusCode::OK, transfers),
+        }
+      }
     },
     Some("ltc20-balances") => match arg {
       None => api_error(StatusCode::BAD_REQUEST, "an address is needed"),

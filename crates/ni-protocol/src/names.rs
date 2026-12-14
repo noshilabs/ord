@@ -62,7 +62,10 @@ fn is_barred(c: char) -> bool {
 /// not decoded.
 pub fn normalize_name(text: &str) -> Option<String> {
   // a character at a time: lowercasing with context (Greek's final sigma) is where implementations part
-  let name: String = trim_space(text).chars().flat_map(char::to_lowercase).collect();
+  let name: String = trim_space(text)
+    .chars()
+    .flat_map(char::to_lowercase)
+    .collect();
   if name.len() > NAME_MAX || name.chars().any(is_barred) {
     return None;
   }
@@ -105,7 +108,9 @@ fn base32(bytes: &[u8]) -> String {
 /// that isn't a name.
 pub fn site_host(text: &str) -> Option<String> {
   let name = normalize_name(text)?;
-  let plain = name.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'.');
+  let plain = name
+    .bytes()
+    .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'.');
   if plain && name.len() <= 63 {
     return Some(name.replace('.', "-"));
   }

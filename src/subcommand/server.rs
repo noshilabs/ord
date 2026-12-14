@@ -659,13 +659,18 @@ impl Server {
   /// The inscription a proxiable path names: `/content/<id>`, `/r/children/<id>[/<page>]`, `/r/inscription/<id>`,
   /// `/r/metadata/<id>`.
   fn proxied_inscription(path: &str) -> Option<InscriptionId> {
-    ["/content/", "/r/children/", "/r/inscription/", "/r/metadata/"]
-      .iter()
-      .find_map(|prefix| path.strip_prefix(prefix))?
-      .split('/')
-      .next()?
-      .parse()
-      .ok()
+    [
+      "/content/",
+      "/r/children/",
+      "/r/inscription/",
+      "/r/metadata/",
+    ]
+    .iter()
+    .find_map(|prefix| path.strip_prefix(prefix))?
+    .split('/')
+    .next()?
+    .parse()
+    .ok()
   }
 
   async fn reject_service_worker_script_requests(
@@ -1191,11 +1196,13 @@ impl Server {
     }
 
     task::block_in_place(|| {
+      let (_, more) = index.get_inscriptions_paginated(100, 0)?;
       ni::home(
         &index,
         server_config.clone(),
         HomeHtml {
           inscriptions: index.get_home_inscriptions()?,
+          more,
         },
       )
     })
@@ -8573,10 +8580,16 @@ next
     // served as this mirror's own: its CSP, none of the gateway's other headers
     let found = server.get(format!("/content/{theirs}"));
     assert_eq!(
-      found.headers().get(header::CONTENT_SECURITY_POLICY).unwrap(),
+      found
+        .headers()
+        .get(header::CONTENT_SECURITY_POLICY)
+        .unwrap(),
       "default-src 'self' 'unsafe-eval' 'unsafe-inline' data: blob:"
     );
-    assert_eq!(found.headers().get(header::CONTENT_TYPE).unwrap(), "text/plain");
+    assert_eq!(
+      found.headers().get(header::CONTENT_TYPE).unwrap(),
+      "text/plain"
+    );
     let nowhere = InscriptionId {
       txid: Txid::all_zeros(),
       index: 7,

@@ -486,7 +486,11 @@ impl Index {
   /// GET /ni/api/names: names, newest first, `limit` of them registered before `before` (a registration's id). The
   /// registrations are NI_OPS' names, in the order they were made: the first of each name, as NI counts them (a name
   /// claimed again later is no registration). A page reads only the ops it passes, and the names are nine ops in ten.
-  pub fn ni_names(&self, before: Option<&str>, limit: usize) -> Result<Option<Result<NamePage, BadCursor>>> {
+  pub fn ni_names(
+    &self,
+    before: Option<&str>,
+    limit: usize,
+  ) -> Result<Option<Result<NamePage, BadCursor>>> {
     if self.ni().is_none() {
       return Ok(None);
     }

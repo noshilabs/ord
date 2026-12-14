@@ -106,6 +106,18 @@ pub struct Ltc20Balance {
   pub total: String,
 }
 
+/// A valid transfer inscription not yet sent: what it carries, from whom, on the output it was made on (the first spend
+/// of that output sends it, index_block).
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Ltc20Transfer {
+  pub outpoint: OutPoint,
+  pub inscription: InscriptionId,
+  pub number: i32,
+  pub tick: String,
+  pub amount: String,
+  pub sender: String,
+}
+
 /// A token's row, owned.
 struct Token {
   sequence_number: u32,
@@ -170,11 +182,20 @@ struct Tables<'a> {
 
 impl Tables<'_> {
   fn token(&self, tick: &str) -> Result<Option<Token>> {
-    Ok(self.tokens.get(tick)?.map(|value| Token::load(value.value())))
+    Ok(
+      self
+        .tokens
+        .get(tick)?
+        .map(|value| Token::load(value.value())),
+    )
   }
 
   fn put_token(&mut self, tick: &str, token: &Token) -> Result {
-    let (max, lim, minted) = (token.max.to_string(), token.lim.to_string(), token.minted.to_string());
+    let (max, lim, minted) = (
+      token.max.to_string(),
+      token.lim.to_string(),
+      token.minted.to_string(),
+    );
     self.tokens.insert(
       tick,
       (
@@ -200,9 +221,17 @@ impl Tables<'_> {
     }))
   }
 
-  fn put_balance(&mut self, address: &str, tick: &str, available: &BigDecimal, transferable: &BigDecimal) -> Result {
+  fn put_balance(
+    &mut self,
+    address: &str,
+    tick: &str,
+    available: &BigDecimal,
+    transferable: &BigDecimal,
+  ) -> Result {
     let (available, transferable) = (available.to_string(), transferable.to_string());
-    self.balances.insert((address, tick), (available.as_str(), transferable.as_str()))?;
+    self
+      .balances
+      .insert((address, tick), (available.as_str(), transferable.as_str()))?;
     Ok(())
   }
 }
@@ -261,7 +290,10 @@ pub(super) fn index_block(
         .clone()
     };
 
-    let values = input_values.get(offset).map(Vec::as_slice).unwrap_or_default();
+    let values = input_values
+      .get(offset)
+      .map(Vec::as_slice)
+      .unwrap_or_default();
     let mut before = 0u64;
     for (i, input) in tx.input.iter().enumerate() {
       let key = input.previous_output.store();
@@ -272,7 +304,10 @@ pub(super) fn index_block(
       if let Some((tick, amount, sender)) = pending {
         let vout = landing(i, before, &tx.output);
         let receiver = match vout < tx.output.len() {
-          true => addresses_of(tx).get(vout).cloned().unwrap_or_else(|| sender.clone()),
+          true => addresses_of(tx)
+            .get(vout)
+            .cloned()
+            .unwrap_or_else(|| sender.clone()),
           false => sender.clone(),
         };
         land(&mut tables, &tick, &amount, &sender, &receiver)?;
@@ -298,7 +333,8 @@ pub(super) fn index_block(
         continue;
       }
       let inscription = &envelope.payload;
-      let (Some(content_type), Some(body)) = (inscription.content_type(), inscription.body()) else {
+      let (Some(content_type), Some(body)) = (inscription.content_type(), inscription.body())
+      else {
         continue;
       };
       if !content_type.contains("text/plain") && !content_type.contains("application/json") {
@@ -329,7 +365,12 @@ pub(super) fn index_block(
             };
             tables.transfers.insert(
               &genesis.store(),
-              (sequence_number, tick.as_str(), amount.as_str(), address.as_str()),
+              (
+                sequence_number,
+                tick.as_str(),
+                amount.as_str(),
+                address.as_str(),
+              ),
             )?;
           }
         }
@@ -340,7 +381,13 @@ pub(super) fn index_block(
   Ok(())
 }
 
-fn deploy(tables: &mut Tables, tick: &str, message: &Message, sequence_number: u32, height: u32) -> Result {
+fn deploy(
+  tables: &mut Tables,
+  tick: &str,
+  message: &Message,
+  sequence_number: u32,
+  height: u32,
+) -> Result {
   if tables.tokens.get(tick)?.is_some() {
     return Ok(());
   }
@@ -418,15 +465,27 @@ fn inscribe_transfer(
   let Some(amount) = message.amt.clone() else {
     return Ok(None);
   };
-  if amount <= BigDecimal::zero() || decimals(&amount) > u32::from(token.dec) || available < amount {
+  if amount <= BigDecimal::zero() || decimals(&amount) > u32::from(token.dec) || available < amount
+  {
     return Ok(None);
   }
-  tables.put_balance(address, tick, &(available - &amount), &(transferable + &amount))?;
+  tables.put_balance(
+    address,
+    tick,
+    &(available - &amount),
+    &(transferable + &amount),
+  )?;
   Ok(Some(amount))
 }
 
 /// A valid transfer's inscription spent for the first time: the amount lands with the receiver.
-fn land(tables: &mut Tables, tick: &str, amount: &BigDecimal, sender: &str, receiver: &str) -> Result {
+fn land(
+  tables: &mut Tables,
+  tick: &str,
+  amount: &BigDecimal,
+  sender: &str,
+  receiver: &str,
+) -> Result {
   let mut change = 0;
   let (receiver_available, receiver_transferable) = match tables.balance(receiver, tick)? {
     Some((available, transferable)) => {
@@ -473,7 +532,12 @@ fn plain(text: &str) -> String {
 }
 
 impl Index {
-  fn ltc20_token(&self, rtx: &redb::ReadTransaction, tick: &str, token: &Token) -> Result<Ltc20Token> {
+  fn ltc20_token(
+    &self,
+    rtx: &redb::ReadTransaction,
+    tick: &str,
+    token: &Token,
+  ) -> Result<Ltc20Token> {
     let entry = InscriptionEntry::load(
       rtx
         .open_table(SEQUENCE_NUMBER_TO_INSCRIPTION_ENTRY)?
@@ -508,7 +572,10 @@ impl Index {
     }
     let rtx = self.database.begin_read()?;
     let mut page = Ltc20Page::default();
-    let (Some(tokens), Some(deploys)) = (ni_table(&rtx, NI_LTC20_TOKENS)?, ni_table(&rtx, NI_LTC20_DEPLOYS)?) else {
+    let (Some(tokens), Some(deploys)) = (
+      ni_table(&rtx, NI_LTC20_TOKENS)?,
+      ni_table(&rtx, NI_LTC20_DEPLOYS)?,
+    ) else {
       return Ok(Some(match before {
         Some(_) => Err(BadCursor),
         None => Ok(page),
@@ -545,13 +612,63 @@ impl Index {
       return Ok(Some(None));
     };
     let tick = tick.to_lowercase();
-    let Some(token) = tokens.get(tick.as_str())?.map(|token| Token::load(token.value())) else {
+    let Some(token) = tokens
+      .get(tick.as_str())?
+      .map(|token| Token::load(token.value()))
+    else {
       return Ok(Some(None));
     };
     Ok(Some(Some(self.ltc20_token(&rtx, &tick, &token)?)))
   }
 
   /// What an address holds of each LTC-20 token, tokens it holds nothing of left out; None without NI.
+  /// The valid transfer inscription not yet sent on `outpoint`: None without NI, Some(None) for none there.
+  pub fn ni_ltc20_transfer(&self, outpoint: OutPoint) -> Result<Option<Option<Ltc20Transfer>>> {
+    if self.ni().is_none() {
+      return Ok(None);
+    }
+    let rtx = self.database.begin_read()?;
+    let Some(transfers) = ni_table(&rtx, NI_LTC20_TRANSFERS)? else {
+      return Ok(Some(None));
+    };
+    let Some(value) = transfers.get(&outpoint.store())? else {
+      return Ok(Some(None));
+    };
+    Ok(Some(Some(ltc20_transfer(&rtx, outpoint, value.value())?)))
+  }
+
+  /// Every valid transfer inscription `address` made and has not sent yet, at most `limit`: None without NI. It
+  /// reads the whole table, which holds only transfers not yet sent.
+  pub fn ni_ltc20_transfers(
+    &self,
+    address: &str,
+    limit: usize,
+  ) -> Result<Option<Vec<Ltc20Transfer>>> {
+    if self.ni().is_none() {
+      return Ok(None);
+    }
+    let rtx = self.database.begin_read()?;
+    let Some(transfers) = ni_table(&rtx, NI_LTC20_TRANSFERS)? else {
+      return Ok(Some(Vec::new()));
+    };
+    let mut found = Vec::new();
+    for row in transfers.iter()? {
+      let (key, value) = row?;
+      if value.value().3 != address {
+        continue;
+      }
+      found.push(ltc20_transfer(
+        &rtx,
+        OutPoint::load(*key.value()),
+        value.value(),
+      )?);
+      if found.len() >= limit {
+        break;
+      }
+    }
+    Ok(Some(found))
+  }
+
   pub fn ni_ltc20_balances(&self, address: &str) -> Result<Option<Vec<Ltc20Balance>>> {
     if self.ni().is_none() {
       return Ok(None);
@@ -583,6 +700,29 @@ impl Index {
   }
 }
 
+/// A transfer's row, with its inscription's id and number.
+fn ltc20_transfer(
+  rtx: &redb::ReadTransaction,
+  outpoint: OutPoint,
+  (sequence_number, tick, amount, sender): (u32, &str, &str, &str),
+) -> Result<Ltc20Transfer> {
+  let entry = InscriptionEntry::load(
+    rtx
+      .open_table(SEQUENCE_NUMBER_TO_INSCRIPTION_ENTRY)?
+      .get(sequence_number)?
+      .unwrap()
+      .value(),
+  );
+  Ok(Ltc20Transfer {
+    outpoint,
+    inscription: entry.id,
+    number: entry.inscription_number,
+    tick: tick.into(),
+    amount: plain(amount),
+    sender: sender.into(),
+  })
+}
+
 #[cfg(test)]
 mod tests {
   use super::*;
@@ -610,7 +750,14 @@ mod tests {
 
   #[test]
   fn counts_decimals_as_the_reference_does() {
-    for (text, count) in [("1", 0), ("1.50", 1), ("0.000", 0), ("100.0", 0), ("1e3", 0), ("1.25e-2", 4)] {
+    for (text, count) in [
+      ("1", 0),
+      ("1.50", 1),
+      ("0.000", 0),
+      ("100.0", 0),
+      ("1e3", 0),
+      ("1.25e-2", 4),
+    ] {
       assert_eq!(decimals(&number(text)), count, "{text}");
     }
   }
@@ -619,16 +766,29 @@ mod tests {
   fn reads_a_message_as_the_reference_does() {
     let read = |text: &str| serde_json::from_str::<Message>(text).ok();
     let mint = read(r#"{"p":"ltc-20","op":"mint","tick":"LITE","amt":"1000"}"#).unwrap();
-    assert_eq!((mint.op.as_str(), mint.tick.to_lowercase().as_str()), ("mint", "lite"));
+    assert_eq!(
+      (mint.op.as_str(), mint.tick.to_lowercase().as_str()),
+      ("mint", "lite")
+    );
     assert_eq!(mint.amt, Some(number("1000")));
     // numbers as numbers, too
-    assert_eq!(read(r#"{"p":"ltc-20","op":"mint","tick":"lite","amt":5}"#).unwrap().amt, Some(number("5")));
+    assert_eq!(
+      read(r#"{"p":"ltc-20","op":"mint","tick":"lite","amt":5}"#)
+        .unwrap()
+        .amt,
+      Some(number("5"))
+    );
     // a field of another type, a missing tick, a repeated field: no message
     assert!(read(r#"{"p":"ltc-20","op":"deploy","tick":"lite","max":"1","dec":"8"}"#).is_none());
     assert!(read(r#"{"p":"ltc-20","op":"mint","amt":"1"}"#).is_none());
     assert!(read(r#"{"p":"ltc-20","op":"mint","op":"deploy","tick":"lite"}"#).is_none());
     // `p` only has to contain the protocol
-    assert!(read(r#"{"p":"xltc-20x","op":"mint","tick":"lite"}"#).unwrap().p.contains(PROTOCOL));
+    assert!(
+      read(r#"{"p":"xltc-20x","op":"mint","tick":"lite"}"#)
+        .unwrap()
+        .p
+        .contains(PROTOCOL)
+    );
   }
 
   #[test]

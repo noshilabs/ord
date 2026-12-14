@@ -415,7 +415,15 @@ impl Ni {
       .filter(|(_, envelopes)| !envelopes.is_empty())
       .collect::<Vec<(Txid, Vec<ParsedEnvelope>)>>();
     files::index_block(wtx, &envelopes, id_to_sequence_number)?;
-    ltc20::index_block(index, wtx, block, height, input_values, &envelopes, id_to_sequence_number)?;
+    ltc20::index_block(
+      index,
+      wtx,
+      block,
+      height,
+      input_values,
+      &envelopes,
+      id_to_sequence_number,
+    )?;
     let found = self.ops_in(wtx, &envelopes, id_to_sequence_number)?;
     {
       // the first valid inscription of a name wins: the lowest sequence number, which a later block never has

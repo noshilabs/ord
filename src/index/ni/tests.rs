@@ -1502,7 +1502,10 @@ fn ltc20_counts_as_ord20_indexer_does() {
   // inscription 0 never counts (the reference reads numbers above 0)
   send(
     &context,
-    &[(OutPoint::new(context.core.tx(1, 0).compute_txid(), 0), message(r#"{"p":"ltc-20","op":"deploy","tick":"zero","max":"1"}"#))],
+    &[(
+      OutPoint::new(context.core.tx(1, 0).compute_txid(), 0),
+      message(r#"{"p":"ltc-20","op":"deploy","tick":"zero","max":"1"}"#),
+    )],
     &[(a.clone(), 10_000)],
   );
   assert_eq!(context.index.ni_ltc20("zero").unwrap().unwrap(), None);
@@ -1511,17 +1514,28 @@ fn ltc20_counts_as_ord20_indexer_does() {
   // deploy: 4 bytes, 2 decimals, 600 a mint; another of the same tick, any case, loses
   let deploy = send(
     &context,
-    &[(coinbase, message(r#"{"p":"ltc-20","op":"deploy","tick":"LITE","max":"1000","lim":"600","dec":2}"#))],
+    &[(
+      coinbase,
+      message(r#"{"p":"ltc-20","op":"deploy","tick":"LITE","max":"1000","lim":"600","dec":2}"#),
+    )],
     &[(a.clone(), 10_000), (b.clone(), 5_000)],
   );
   send(
     &context,
-    &[(fresh(&context), message(r#"{"p":"ltc-20","op":"deploy","tick":"lite","max":"5"}"#))],
+    &[(
+      fresh(&context),
+      message(r#"{"p":"ltc-20","op":"deploy","tick":"lite","max":"5"}"#),
+    )],
     &[(b.clone(), 5_000)],
   );
   let token = context.index.ni_ltc20("Lite").unwrap().unwrap().unwrap();
   assert_eq!(
-    (token.id.txid, token.max.as_str(), token.lim.as_str(), token.dec),
+    (
+      token.id.txid,
+      token.max.as_str(),
+      token.lim.as_str(),
+      token.dec
+    ),
     (deploy, "1000", "600", 2)
   );
 
@@ -1529,47 +1543,118 @@ fn ltc20_counts_as_ord20_indexer_does() {
   // decimals, none; the last gets what is left; then none
   send(
     &context,
-    &[(fresh(&context), message(r#"{"p":"ltc-20","op":"mint","tick":"lite","amt":"600"}"#))],
+    &[(
+      fresh(&context),
+      message(r#"{"p":"ltc-20","op":"mint","tick":"lite","amt":"600"}"#),
+    )],
     &[(op_return.clone(), 0), (a.clone(), 10_000)],
   );
   send(
     &context,
-    &[(fresh(&context), message(r#"{"p":"ltc-20","op":"mint","tick":"lite","amt":"601"}"#))],
+    &[(
+      fresh(&context),
+      message(r#"{"p":"ltc-20","op":"mint","tick":"lite","amt":"601"}"#),
+    )],
     &[(a.clone(), 10_000)],
   );
   send(
     &context,
-    &[(fresh(&context), message(r#"{"p":"ltc-20","op":"mint","tick":"lite","amt":"1.234"}"#))],
+    &[(
+      fresh(&context),
+      message(r#"{"p":"ltc-20","op":"mint","tick":"lite","amt":"1.234"}"#),
+    )],
     &[(a.clone(), 10_000)],
   );
   send(
     &context,
-    &[(fresh(&context), message(r#"{"p":"ltc-20","op":"mint","tick":"lite","amt":600}"#))],
+    &[(
+      fresh(&context),
+      message(r#"{"p":"ltc-20","op":"mint","tick":"lite","amt":600}"#),
+    )],
     &[(b.clone(), 5_000)],
   );
   let spent = send(
     &context,
-    &[(fresh(&context), message(r#"{"p":"ltc-20","op":"mint","tick":"lite","amt":"1"}"#))],
+    &[(
+      fresh(&context),
+      message(r#"{"p":"ltc-20","op":"mint","tick":"lite","amt":"1"}"#),
+    )],
     &[(b.clone(), 5_000)],
   );
-  assert_eq!(balances(&context, &address(1)), [("lite".into(), "600".into(), "0".into())]);
-  assert_eq!(balances(&context, &address(2)), [("lite".into(), "400".into(), "0".into())]);
+  assert_eq!(
+    balances(&context, &address(1)),
+    [("lite".into(), "600".into(), "0".into())]
+  );
+  assert_eq!(
+    balances(&context, &address(2)),
+    [("lite".into(), "400".into(), "0".into())]
+  );
   let token = context.index.ni_ltc20("lite").unwrap().unwrap().unwrap();
-  assert_eq!((token.minted.as_str(), token.holders, token.mints), ("1000", 2, 2));
+  assert_eq!(
+    (token.minted.as_str(), token.holders, token.mints),
+    ("1000", 2, 2)
+  );
 
   // a transfer: written, then sent from input 1 past 5,000 of input 0's value, so to the second output (c)
   let transfer = send(
     &context,
-    &[(fresh(&context), message(r#"{"p":"ltc-20","op":"transfer","tick":"lite","amt":"250"}"#))],
+    &[(
+      fresh(&context),
+      message(r#"{"p":"ltc-20","op":"transfer","tick":"lite","amt":"250"}"#),
+    )],
     &[(a.clone(), 10_000)],
   );
   // more than is available: no transfer
   send(
     &context,
-    &[(fresh(&context), message(r#"{"p":"ltc-20","op":"transfer","tick":"lite","amt":"500"}"#))],
+    &[(
+      fresh(&context),
+      message(r#"{"p":"ltc-20","op":"transfer","tick":"lite","amt":"500"}"#),
+    )],
     &[(a.clone(), 10_000)],
   );
-  assert_eq!(balances(&context, &address(1)), [("lite".into(), "350".into(), "250".into())]);
+  assert_eq!(
+    balances(&context, &address(1)),
+    [("lite".into(), "350".into(), "250".into())]
+  );
+  // waiting to be sent: by the output it was made on, and among the sender's (the refused one is neither)
+  let waiting = context
+    .index
+    .ni_ltc20_transfer(OutPoint::new(transfer, 0))
+    .unwrap()
+    .unwrap()
+    .unwrap();
+  assert_eq!(
+    (
+      waiting.tick.as_str(),
+      waiting.amount.as_str(),
+      waiting.sender.as_str()
+    ),
+    ("lite", "250", address(1).as_str())
+  );
+  assert_eq!(
+    waiting.inscription,
+    InscriptionId {
+      txid: transfer,
+      index: 0
+    }
+  );
+  assert_eq!(
+    context
+      .index
+      .ni_ltc20_transfers(&address(1), 10)
+      .unwrap()
+      .unwrap(),
+    [waiting]
+  );
+  assert!(
+    context
+      .index
+      .ni_ltc20_transfers(&address(2), 10)
+      .unwrap()
+      .unwrap()
+      .is_empty()
+  );
   let sent = send(
     &context,
     &[
@@ -1578,16 +1663,49 @@ fn ltc20_counts_as_ord20_indexer_does() {
     ],
     &[(b.clone(), 3_000), (c.clone(), 12_000)],
   );
-  assert_eq!(balances(&context, &address(1)), [("lite".into(), "350".into(), "0".into())]);
-  assert_eq!(balances(&context, &address(3)), [("lite".into(), "250".into(), "0".into())]);
+  assert_eq!(
+    balances(&context, &address(1)),
+    [("lite".into(), "350".into(), "0".into())]
+  );
+  assert_eq!(
+    balances(&context, &address(3)),
+    [("lite".into(), "250".into(), "0".into())]
+  );
+  // sent: no longer waiting
+  assert_eq!(
+    context
+      .index
+      .ni_ltc20_transfer(OutPoint::new(transfer, 0))
+      .unwrap()
+      .unwrap(),
+    None
+  );
+  assert!(
+    context
+      .index
+      .ni_ltc20_transfers(&address(1), 10)
+      .unwrap()
+      .unwrap()
+      .is_empty()
+  );
   // sent again: nothing more
-  send(&context, &[(OutPoint::new(sent, 1), Witness::new())], &[(a.clone(), 12_000)]);
-  assert_eq!(balances(&context, &address(3)), [("lite".into(), "250".into(), "0".into())]);
+  send(
+    &context,
+    &[(OutPoint::new(sent, 1), Witness::new())],
+    &[(a.clone(), 12_000)],
+  );
+  assert_eq!(
+    balances(&context, &address(3)),
+    [("lite".into(), "250".into(), "0".into())]
+  );
 
   // from input 0 the first address gets it: b, though the sat itself goes to the OP_RETURN
   let all = send(
     &context,
-    &[(fresh(&context), message(r#"{"p":"ltc-20","op":"transfer","tick":"lite","amt":"350"}"#))],
+    &[(
+      fresh(&context),
+      message(r#"{"p":"ltc-20","op":"transfer","tick":"lite","amt":"350"}"#),
+    )],
     &[(a.clone(), 10_000)],
   );
   send(
@@ -1596,26 +1714,47 @@ fn ltc20_counts_as_ord20_indexer_does() {
     &[(op_return.clone(), 0), (b.clone(), 10_000)],
   );
   assert_eq!(balances(&context, &address(1)), []);
-  assert_eq!(balances(&context, &address(2)), [("lite".into(), "750".into(), "0".into())]);
+  assert_eq!(
+    balances(&context, &address(2)),
+    [("lite".into(), "750".into(), "0".into())]
+  );
 
   // past the last output: back to the sender
   let back = send(
     &context,
-    &[(fresh(&context), message(r#"{"p":"ltc-20","op":"transfer","tick":"lite","amt":"100"}"#))],
+    &[(
+      fresh(&context),
+      message(r#"{"p":"ltc-20","op":"transfer","tick":"lite","amt":"100"}"#),
+    )],
     &[(b.clone(), 3_000)],
   );
-  let big = send(&context, &[(fresh(&context), Witness::new())], &[(c.clone(), 50_000)]);
+  let big = send(
+    &context,
+    &[(fresh(&context), Witness::new())],
+    &[(c.clone(), 50_000)],
+  );
   send(
     &context,
-    &[(OutPoint::new(big, 0), Witness::new()), (OutPoint::new(back, 0), Witness::new())],
+    &[
+      (OutPoint::new(big, 0), Witness::new()),
+      (OutPoint::new(back, 0), Witness::new()),
+    ],
     &[(a.clone(), 1_000)],
   );
-  assert_eq!(balances(&context, &address(2)), [("lite".into(), "750".into(), "0".into())]);
+  assert_eq!(
+    balances(&context, &address(2)),
+    [("lite".into(), "750".into(), "0".into())]
+  );
 
   let token = context.index.ni_ltc20("lite").unwrap().unwrap().unwrap();
   // a, b, c; a emptied
   assert_eq!((token.holders, token.transfers), (2, 3));
-  let page = context.index.ni_ltc20_tokens(None, 10).unwrap().unwrap().unwrap();
+  let page = context
+    .index
+    .ni_ltc20_tokens(None, 10)
+    .unwrap()
+    .unwrap()
+    .unwrap();
   assert_eq!((page.tokens.len(), page.more), (1, false));
 }
 
@@ -1626,20 +1765,54 @@ fn ltc20_reads_only_blessed_text_and_json_that_says_ltc20() {
   let deploy = |content_type: &str, body: &str| {
     reveal(&context, &[], inscription(content_type, body));
   };
-  deploy("image/png", r#"{"p":"ltc-20","op":"deploy","tick":"aaaa","max":"1"}"#);
-  deploy("application/json", r#"{"p":"brc-20","op":"deploy","tick":"bbbb","max":"1"}"#);
-  deploy("application/json", r#"{"p":"ltc-20","op":"deploy","tick":"ccccc","max":"1"}"#);
-  deploy("application/json", r#"{"p":"ltc-20","op":"deploy","tick":"dddd","max":"0"}"#);
-  deploy("application/json", r#"{"p":"ltc-20","op":"deploy","tick":"eeee","max":"1","dec":19}"#);
-  deploy("text/plain", r#"{"p":"ltc-20 ","op":"deploy","tick":"FFFF","max":"9223372036854775807"}"#);
-  deploy("text/plain", r#"{"p":"ltc-20","op":"deploy","tick":"gggg","max":"9223372036854775808"}"#);
-  let page = context.index.ni_ltc20_tokens(None, 10).unwrap().unwrap().unwrap();
+  deploy(
+    "image/png",
+    r#"{"p":"ltc-20","op":"deploy","tick":"aaaa","max":"1"}"#,
+  );
+  deploy(
+    "application/json",
+    r#"{"p":"brc-20","op":"deploy","tick":"bbbb","max":"1"}"#,
+  );
+  deploy(
+    "application/json",
+    r#"{"p":"ltc-20","op":"deploy","tick":"ccccc","max":"1"}"#,
+  );
+  deploy(
+    "application/json",
+    r#"{"p":"ltc-20","op":"deploy","tick":"dddd","max":"0"}"#,
+  );
+  deploy(
+    "application/json",
+    r#"{"p":"ltc-20","op":"deploy","tick":"eeee","max":"1","dec":19}"#,
+  );
+  deploy(
+    "text/plain",
+    r#"{"p":"ltc-20 ","op":"deploy","tick":"FFFF","max":"9223372036854775807"}"#,
+  );
+  deploy(
+    "text/plain",
+    r#"{"p":"ltc-20","op":"deploy","tick":"gggg","max":"9223372036854775808"}"#,
+  );
+  let page = context
+    .index
+    .ni_ltc20_tokens(None, 10)
+    .unwrap()
+    .unwrap()
+    .unwrap();
   assert_eq!(
-    page.tokens.iter().map(|token| token.tick.as_str()).collect::<Vec<&str>>(),
+    page
+      .tokens
+      .iter()
+      .map(|token| token.tick.as_str())
+      .collect::<Vec<&str>>(),
     ["ffff"]
   );
   assert_eq!(
-    context.index.ni_ltc20_tokens(Some("nope"), 10).unwrap().unwrap(),
+    context
+      .index
+      .ni_ltc20_tokens(Some("nope"), 10)
+      .unwrap()
+      .unwrap(),
     Err(BadCursor)
   );
 }
