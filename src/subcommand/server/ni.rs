@@ -994,9 +994,9 @@ mod tests {
   fn csp_gets_ni_beside_content() {
     assert_eq!(
       widen_csp(&HeaderValue::from_static(
-        "default-src *:*/content/ *:*/blockheight *:*/r/ 'unsafe-eval'"
+        "default-src https://*:*/content/ https://*:*/blockheight https://*:*/r/ http://*:*/content/ http://*:*/blockheight http://*:*/r/ 'unsafe-eval'"
       )),
-      "default-src *:*/content/ *:*/ni/ *:*/blockheight *:*/r/ 'unsafe-eval'"
+      "default-src https://*:*/content/ https://*:*/ni/ https://*:*/blockheight https://*:*/r/ http://*:*/content/ http://*:*/ni/ http://*:*/blockheight http://*:*/r/ 'unsafe-eval'"
     );
     assert_eq!(
       widen_csp(&HeaderValue::from_static("default-src 'self' data:")),

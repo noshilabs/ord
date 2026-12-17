@@ -457,7 +457,7 @@ fn inscription_content() {
       .collect::<Vec<&reqwest::header::HeaderValue>>(),
     &[
       "default-src 'self' 'unsafe-eval' 'unsafe-inline' data: blob:",
-      "default-src *:*/content/ *:*/blockheight *:*/blockhash *:*/blockhash/ *:*/blocktime *:*/r/ 'unsafe-eval' 'unsafe-inline' data: blob:",
+      "default-src https://*:*/content/ https://*:*/blockheight https://*:*/blockhash https://*:*/blockhash/ https://*:*/blocktime https://*:*/r/ http://*:*/content/ http://*:*/blockheight http://*:*/blockhash http://*:*/blockhash/ http://*:*/blocktime http://*:*/r/ 'unsafe-eval' 'unsafe-inline' data: blob:",
     ]
   );
   assert_eq!(response.bytes().unwrap(), "FOO");

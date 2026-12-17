@@ -296,7 +296,7 @@ pub(super) fn content_response(
       );
       headers.append(
           header::CONTENT_SECURITY_POLICY,
-          HeaderValue::from_static("default-src *:*/content/ *:*/blockheight *:*/blockhash *:*/blockhash/ *:*/blocktime *:*/r/ 'unsafe-eval' 'unsafe-inline' data: blob:"),
+          HeaderValue::from_static("default-src https://*:*/content/ https://*:*/blockheight https://*:*/blockhash https://*:*/blockhash/ https://*:*/blocktime https://*:*/r/ http://*:*/content/ http://*:*/blockheight http://*:*/blockhash http://*:*/blockhash/ http://*:*/blocktime http://*:*/r/ 'unsafe-eval' 'unsafe-inline' data: blob:"),
         );
     }
     Some(origin) => {
